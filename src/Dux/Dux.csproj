@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>VagrusRouteNavigator.Diagnostics</AssemblyName>
+    <Version>0.5.0</Version>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <VagrusGameDir Condition="'$(VagrusGameDir)' == ''">$(VAGRUS_GAME_DIR)</VagrusGameDir>
+    <RepoRoot>$(MSBuildProjectDirectory)/../..</RepoRoot>
+    <PackageStage>$(MSBuildProjectDirectory)/obj/dux-package</PackageStage>
+    <PackageDir>$(RepoRoot)/dist</PackageDir>
+    <PackagePath>$(PackageDir)/vagrus-dux-$(Version).zip</PackagePath>
+    <PackageBuild Condition="'$(PrebuiltDll)' == ''">Build</PackageBuild>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <GameAssembly Include="$(VagrusGameDir)/BepInEx/core/0Harmony.dll;
+                           $(VagrusGameDir)/BepInEx/core/BepInEx.Core.dll;
+                           $(VagrusGameDir)/BepInEx/core/BepInEx.Unity.IL2CPP.dll;
+                           $(VagrusGameDir)/BepInEx/core/Il2CppInterop.Runtime.dll;
+                           $(VagrusGameDir)/BepInEx/interop/Assembly-CSharp.dll;
+                           $(VagrusGameDir)/BepInEx/interop/Il2Cppmscorlib.dll;
+                           $(VagrusGameDir)/BepInEx/interop/UnityEngine.CoreModule.dll" />
+    <Reference Include="@(GameAssembly)">
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="CheckGameReferences" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(VagrusGameDir)' == ''" Text="Set VAGRUS_GAME_DIR to the game directory or pass -p:VagrusGameDir=..." />
+    <Error Condition="!Exists('%(GameAssembly.Identity)')"
+           Text="Missing %(GameAssembly.Identity). Install Vagrus Mod Framework and launch Vagrus once to generate the interop assemblies." />
+  </Target>
+
+  <Target Name="PackageMod" DependsOnTargets="$(PackageBuild)">
+    <PropertyGroup>
+      <PackageDll Condition="'$(PrebuiltDll)' == ''">$(TargetPath)</PackageDll>
+      <PackageDll Condition="'$(PrebuiltDll)' != ''">$(PrebuiltDll)</PackageDll>
+      <PluginDir>$(PackageStage)/BepInEx/plugins/VagrusDux</PluginDir>
+    </PropertyGroup>
+    <Error Condition="!Exists('$(PackageDll)')" Text="Cannot package missing plugin $(PackageDll)." />
+    <MakeDir Directories="$(PluginDir);$(PackageDir)" />
+    <Copy SourceFiles="$(PackageDll)" DestinationFiles="$(PluginDir)/$(AssemblyName).dll" />
+    <Copy SourceFiles="$(RepoRoot)/README.md;$(RepoRoot)/CHANGELOG.md;$(RepoRoot)/LICENSE"
+          DestinationFolder="$(PluginDir)" />
+    <Copy SourceFiles="$(RepoRoot)/scripts/Install-Dux.ps1;$(RepoRoot)/scripts/install-dux.sh"
+          DestinationFolder="$(PackageStage)" />
+    <ZipDirectory SourceDirectory="$(PackageStage)" DestinationFile="$(PackagePath)" Overwrite="true" />
+    <Message Text="ZIP: $(PackagePath)" Importance="high" />
+  </Target>
+</Project>
