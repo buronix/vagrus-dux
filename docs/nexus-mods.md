@@ -25,4 +25,6 @@ On **Linux or Steam Deck**, use the Windows build of Vagrus through Proton. Foll
 
 Thanks to **Krugmods** for [Vagrus Mod Framework](https://www.nexusmods.com/vagrustherivenrealms/mods/4), the [BepInEx](https://github.com/BepInEx/BepInEx), [HarmonyX](https://github.com/BepInEx/HarmonyX) and [Il2CppInterop](https://github.com/BepInEx/Il2CppInterop) contributors, and **thept01** for the [Vagrus Interactive Map](https://github.com/thept01/vagrus-interactive-map).
 
-Dux is released under the [GNU General Public License, version 3](https://github.com/buronix/vagrus-dux/blob/main/LICENSE). See the [third-party notices](https://github.com/buronix/vagrus-dux/blob/main/THIRD-PARTY-NOTICES.md) for dependency licenses and the [GitHub repository](https://github.com/buronix/vagrus-dux) for the project. The promotional artwork is AI-generated, and the mod and listing text were created with AI assistance.
+Dux is released under the [GNU General Public License, version 3](https://github.com/buronix/vagrus-dux/blob/main/LICENSE). See the [third-party notices](https://github.com/buronix/vagrus-dux/blob/main/THIRD-PARTY-NOTICES.md) for dependency licenses and the [GitHub repository](https://github.com/buronix/vagrus-dux) for the project.
+
+**AI disclosure.** OpenAI Codex generated the C# implementation under buronix's direction. Buronix tested the mod in-game. ChatGPT generated the promotional artwork and drafted this listing.
