@@ -16,6 +16,8 @@ internal sealed class CampDiagnostics
         this.log = log;
     }
 
+    /// <summary>Samples the camp preview or detects the next observed movement refill.</summary>
+    /// <param name="current">Caravan currently being sampled by the update hook.</param>
     public void Observe(Caravan current)
     {
         if (failed) return;
@@ -50,6 +52,7 @@ internal sealed class CampDiagnostics
     }
 
     /// <summary>Captures the preview and current movement points before the game's End Day handler runs.</summary>
+    /// <param name="camp">Camp screen whose settings are about to be committed.</param>
     public void Commit(CampUI camp)
     {
         if (failed || caravan == null) return;

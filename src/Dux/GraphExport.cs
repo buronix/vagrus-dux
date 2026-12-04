@@ -17,6 +17,10 @@ internal sealed class GraphExport
         this.log = log;
     }
 
+    /// <summary>Writes the snapshot once the map's node and road pool counts have stabilized.</summary>
+    /// <param name="caravan">Current caravan, which supplies the movement stats recorded in the snapshot.</param>
+    /// <param name="origin">Current node recorded as the snapshot origin.</param>
+    /// <param name="map">Travel map, used to check whether the movement range has initialized.</param>
     public void TryCapture(Caravan caravan, Node origin, Map map)
     {
         if (finished || map.nodesInMovementRange == null || map.nodesInMovementRange.Count == 0) return;
