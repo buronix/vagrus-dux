@@ -5,6 +5,7 @@ using System.Text.Json;
 using BepInEx;
 using BepInEx.Logging;
 
+/// <summary>Writes an optional, one-shot JSON snapshot of the game's road network for diagnostics.</summary>
 internal sealed class GraphExport
 {
     private readonly ManualLogSource log;
@@ -26,6 +27,7 @@ internal sealed class GraphExport
             var lines = Line.GetPool(false);
             if (nodes == null || lines == null || nodes.Count == 0 || lines.Count == 0) return;
 
+            // Wait for two samples with the same pool sizes before snapshotting a newly loaded map.
             var counts = (nodes.Count, lines.Count);
             if (counts != previousCounts)
             {
@@ -89,6 +91,7 @@ internal sealed class GraphExport
                 connections.Add(SnapshotLine(line, uid, true));
             }
 
+            // Include roads found through node adjacency and flag them as absent from the line pool.
             foreach (var entry in incidentLines)
             {
                 if (!seenLines.Contains(entry.Key)) connections.Add(SnapshotLine(entry.Value, entry.Key, false));
@@ -116,6 +119,7 @@ internal sealed class GraphExport
             var directory = Path.Combine(Paths.ConfigPath, "VagrusRouteNavigator.Diagnostics");
             Directory.CreateDirectory(directory);
             var output = Path.Combine(directory, $"graph-{captured:yyyyMMdd-HHmmss-fff}.json");
+            // Give the snapshot its final name only after serialization completes.
             using (var stream = File.Create(output + ".tmp"))
             {
                 JsonSerializer.Serialize(stream, snapshot,

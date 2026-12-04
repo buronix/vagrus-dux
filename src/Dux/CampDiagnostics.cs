@@ -2,6 +2,7 @@ using System;
 using System.Text.RegularExpressions;
 using BepInEx.Logging;
 
+/// <summary>Logs the camp preview, the committed settings and the next observed movement refill.</summary>
 internal sealed class CampDiagnostics
 {
     private readonly ManualLogSource log;
@@ -35,6 +36,7 @@ internal sealed class CampDiagnostics
             }
 
             lastPreview = null;
+            // The daily refill is observable after the camp UI closes and either counter increases.
             if (beforeEnd is { } before && (current.GetMove() > before.Move || current.GetMarch() > before.March))
             {
                 beforeEnd = null;
@@ -47,6 +49,7 @@ internal sealed class CampDiagnostics
         }
     }
 
+    /// <summary>Captures the preview and current movement points before the game's End Day handler runs.</summary>
     public void Commit(CampUI camp)
     {
         if (failed || caravan == null) return;

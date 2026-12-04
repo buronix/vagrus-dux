@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using BepInEx.Logging;
 using UnityEngine;
 
+/// <summary>Turns a visible Chart marker into a point destination or a set of known area entries.</summary>
 internal static class ChartMarkerTargets
 {
     public static void Select(ChartUI chart, POIAreaMarker marker, RouteNavigator navigator,
@@ -20,6 +21,7 @@ internal static class ChartMarkerTargets
             return;
         }
 
+        // A zero-radius marker has a single destination, provided the Chart exposes it.
         if (range == 0f)
         {
             if (IsPublicPoint(shownNode, chart))
@@ -62,7 +64,7 @@ internal static class ChartMarkerTargets
             }
         }
 
-        // The public marker node may be a known anchor even when the radius contains no visible POI icon.
+        // If the marker circle is unavailable, fall back to its node when the Chart exposes it.
         if (circle == null && shownNode != null && shownNode.IsSeen() && IsPublicPoint(shownNode, chart))
             Add(candidates, shownNode);
 
@@ -78,7 +80,8 @@ internal static class ChartMarkerTargets
         if (anchors.Count < 3) return false;
         var frames = new[] { chart.poiHolder, chart.tileHolder, chart.childHolder?.transform,
             anchors[0].Icon.parent, chart.transform };
-        // Verify the chart projection against actual icons before using it for unlabelled nodes.
+        // Use the visible icons to validate a projection frame before testing unlabelled road nodes.
+        // Require separated anchors so overlapping icons cannot validate an incorrect frame.
         float tolerance = Math.Min(rect.width, rect.height) * 0.025f;
         foreach (var frame in frames)
         {
@@ -115,6 +118,7 @@ internal static class ChartMarkerTargets
 
     private static bool Contains(RectTransform circle, Rect rect, Vector3 world)
     {
+        // Test in the circle's local coordinates to account for the Chart's transforms.
         var position = circle.InverseTransformPoint(world);
         return RouteSearch.IsInsideEllipse(position.x - rect.center.x, position.y - rect.center.y,
             rect.width / 2f, rect.height / 2f);

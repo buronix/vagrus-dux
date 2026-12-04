@@ -7,9 +7,11 @@ using BepInEx.Logging;
 using BepInEx.Unity.IL2CPP;
 using HarmonyLib;
 
+/// <summary>Registers the game's navigation hooks and the optional diagnostic hooks.</summary>
 [BepInPlugin(PluginId, "Vagrus Dux", "0.5.1")]
 public sealed class RouteDiagnostics : BasePlugin
 {
+    // BepInEx uses the plugin ID as the configuration key. Keep it stable across releases.
     private const string PluginId = "local.vagrus.route-navigator.diagnostics";
     private static readonly Stopwatch Clock = Stopwatch.StartNew();
     private static ManualLogSource logger;
@@ -85,6 +87,7 @@ public sealed class RouteDiagnostics : BasePlugin
 
     public static void AfterCaravanUpdate(Caravan __instance)
     {
+        // LateUpdate runs every frame. Share a 500 ms interval across navigation and diagnostics.
         if (Clock.ElapsedMilliseconds < nextSample) return;
         nextSample = Clock.ElapsedMilliseconds + 500;
         campDiagnostics?.Observe(__instance);
@@ -149,6 +152,7 @@ public sealed class RouteDiagnostics : BasePlugin
 
     public static void AfterChartClick(ChartUI __instance, POI __0)
     {
+        // Harmony binds __instance to the patched object and __0 to its first argument.
         try
         {
             if (__instance.IsTop() && __0 != null && !__0.unknown) navigator?.Select(__0.node);
@@ -192,6 +196,7 @@ public sealed class RouteDiagnostics : BasePlugin
 
     private static void LogNavigatorError(Exception error)
     {
+        // After a navigation failure, clear the overlay and stop subsequent updates for this session.
         if (navigatorErrorLogged) return;
         navigatorErrorLogged = true;
         logger.LogWarning($"NAV_NAVIGATOR_ERROR {error}");
@@ -201,6 +206,7 @@ public sealed class RouteDiagnostics : BasePlugin
 
     public static void BeforeNodeClick()
     {
+        // Start a fresh set of native route-colour observations for each click.
         previewObserved = true;
         PreviewEdges.Clear();
     }
@@ -227,6 +233,7 @@ public sealed class RouteDiagnostics : BasePlugin
     public static void AfterRouteColor(bool __2, bool __3, int __4,
         bool __5, bool __6, bool __7, Node __10, Line __11)
     {
+        // Numeric parameter names bind by position in Caravan.UpdateRouteColor.
         if (!previewObserved || (!__2 && !__3) || PreviewEdges.Count >= 48) return;
         try
         {

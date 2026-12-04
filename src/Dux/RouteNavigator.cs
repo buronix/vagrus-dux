@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using BepInEx.Logging;
 using UnityEngine;
 
+/// <summary>Tracks the selected destination, computes routes from the current map and owns the overlay sprites.</summary>
 internal sealed class RouteNavigator
 {
     private static readonly Color Green = new Color32(53, 219, 120, 255);
@@ -43,6 +44,7 @@ internal sealed class RouteNavigator
 
     public void SelectArea(string title, HashSet<string> candidates)
     {
+        // Keep a valid selection when the newly selected area has no usable entry.
         var map = Map.Instance;
         if (map == null || candidates.Count == 0) return;
         mapPointer = map.Pointer;
@@ -53,10 +55,12 @@ internal sealed class RouteNavigator
         traceLog?.LogInfo($"NAV_DESTINATION_AREA {title} candidates={candidates.Count}");
     }
 
+    /// <summary>Marks the route for recalculation on the next eligible update.</summary>
     public void Invalidate() => dirty = true;
 
     public void Update(Caravan caravan, Map map)
     {
+        // A map replacement can invalidate the saved node IDs and native line references.
         if (map == null || (mapPointer != IntPtr.Zero && mapPointer != map.Pointer))
         {
             Reset();
@@ -65,10 +69,12 @@ internal sealed class RouteNavigator
         if ((destinationUid == null && areaCandidates == null) || !map.IsVisible() ||
             (ChartUI.Instance != null && ChartUI.Instance.IsTop()))
         {
+            // Hiding the travel map clears its sprites while keeping the selected destination.
             ClearOverlay();
             return;
         }
 
+        // The native movement range becomes available once the travel map is initialized.
         var origin = caravan.curNode;
         if (origin == null || map.nodesInMovementRange == null || map.nodesInMovementRange.Count == 0) return;
         string uid = origin.GetUID();
@@ -107,6 +113,7 @@ internal sealed class RouteNavigator
         var pool = Line.GetPool(false);
         if (pool == null || pool.Count == 0) return false;
         var edges = new List<RouteEdge>(pool.Count);
+        // RouteSearch works with IDs and costs. Keep the matching game lines for drawing.
         liveLines.Clear();
         for (int i = 0; i < pool.Count; i++)
         {
@@ -152,6 +159,7 @@ internal sealed class RouteNavigator
         {
             foreach (var edge in route)
             {
+                // Every step counts toward the day's budget, even when its road cannot be drawn yet.
                 spent += edge.Cost;
                 if (spent > limits.Total) break;
                 if (!liveLines.TryGetValue(edge.Uid, out var line) || line == null ||
@@ -180,6 +188,7 @@ internal sealed class RouteNavigator
                 layer.drawMode = native.drawMode;
                 if (native.drawMode != SpriteDrawMode.Simple) layer.size = native.size;
                 layer.sortingLayerID = native.sortingLayerID;
+                // Draw behind the original sprite and widen the short axis to make a halo.
                 layer.sortingOrder = native.sortingOrder - 1;
                 var size = native.sprite.bounds.size;
                 layer.transform.localScale = size.x >= size.y

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 
+/// <summary>A directed search step that retains the UID of the original game road.</summary>
 internal sealed class RouteEdge
 {
     public string Uid { get; }
@@ -17,6 +18,7 @@ internal sealed class RouteEdge
     }
 }
 
+/// <summary>Route search and movement-budget calculations independent of Unity and the game.</summary>
 internal static class RouteSearch
 {
     public static List<RouteEdge> Find(IEnumerable<RouteEdge> edges, string origin, string destination)
@@ -24,6 +26,10 @@ internal static class RouteSearch
         return FindNearest(edges, origin, new HashSet<string>(StringComparer.Ordinal) { destination }, out _);
     }
 
+    /// <summary>
+    /// Finds the lowest-cost path to any candidate using Dijkstra's algorithm. Road costs must be non-negative.
+    /// </summary>
+    /// <returns>An ordered list of steps, an empty list if the origin is a candidate, or null if none is reachable.</returns>
     public static List<RouteEdge> FindNearest(IEnumerable<RouteEdge> edges, string origin,
         HashSet<string> destinations, out string reached)
     {
@@ -32,18 +38,21 @@ internal static class RouteSearch
         var adjacent = new Dictionary<string, List<RouteEdge>>(StringComparer.Ordinal);
         foreach (var edge in edges)
         {
+            // Both directions use the same movement cost and refer to the same map renderer.
             Add(adjacent, edge);
             Add(adjacent, new RouteEdge(edge.Uid, edge.To, edge.From, edge.Cost));
         }
 
         var distance = new Dictionary<string, int>(StringComparer.Ordinal) { [origin] = 0 };
         var previous = new Dictionary<string, RouteEdge>(StringComparer.Ordinal);
+        // The sequence preserves discovery order when several queue entries have the same cost.
         var queue = new System.Collections.Generic.PriorityQueue<string, (int Cost, long Tie)>();
         long sequence = 0;
         queue.Enqueue(origin, (0, sequence++));
 
         while (queue.TryDequeue(out var node, out var priority))
         {
+            // A cheaper path may have been queued after this entry.
             if (priority.Cost != distance[node]) continue;
             if (destinations.Contains(node))
             {
@@ -70,8 +79,10 @@ internal static class RouteSearch
         return null;
     }
 
+    /// <summary>Returns the cumulative cost limits for green, yellow and violet route segments.</summary>
     public static (int Normal, int Moderate, int Total) Budgets(int normal, int marchRemaining, int marchMax)
     {
+        // March already spent today counts against the first tier, which rounds half the maximum up.
         int spent = Math.Max(0, marchMax - marchRemaining);
         int halfRoundedUp = marchMax / 2 + marchMax % 2;
         int moderateRemaining = Math.Min(marchRemaining, Math.Max(0, halfRoundedUp - spent));
