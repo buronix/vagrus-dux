@@ -1,5 +1,11 @@
 # Vagrus Dux
 
+## Short description
+
+Pick a settlement, quest or event marker in the Chart. Vagrus Dux plans the lowest-cost route and highlights the known roads you can travel today, with separate colours for normal movement and both march tiers. Requires Vagrus Mod Framework.
+
+## Full description
+
 *Dux viae*, guide of the road. Pick a destination in the Chart and see which roads your comitatus can travel today.
 
 ## What it does
