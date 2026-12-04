@@ -18,22 +18,22 @@ internal static class ChartMarkerTargets
         if (marker == null || !marker.Visible || !chart.IsTop()) return;
 
         string title = string.IsNullOrWhiteSpace(marker.Title) ? "Chart marker" : marker.Title;
-        var candidates = new HashSet<string>(StringComparer.Ordinal);
-        float range = marker.Range;
-        var shownNode = marker.Node;
-        if (!float.IsFinite(range) || range < 0f)
+        var candidateNodeUids = new HashSet<string>(StringComparer.Ordinal);
+        float markerRadius = marker.Range;
+        var markerNode = marker.Node;
+        if (!float.IsFinite(markerRadius) || markerRadius < 0f)
         {
             traceLog?.LogInfo($"NAV_MARKER unavailable title={title} reason=invalid-range");
             return;
         }
 
         // A zero-radius marker has a single destination, provided the Chart exposes it.
-        if (range == 0f)
+        if (markerRadius == 0f)
         {
-            if (IsPublicPoint(shownNode, chart))
+            if (IsPublicPoint(markerNode, chart))
             {
                 traceLog?.LogInfo($"NAV_MARKER point title={title} type={marker.GetMarkerType()}");
-                navigator.Select(shownNode, title);
+                navigator.Select(markerNode, title);
             }
             else traceLog?.LogInfo($"NAV_MARKER unavailable title={title} reason=no-public-point");
             return;
@@ -44,24 +44,24 @@ internal static class ChartMarkerTargets
         if (circle != null)
         {
             var rect = circle.rect;
-            var points = chart.pois;
-            if (points != null)
+            var chartPois = chart.pois;
+            if (chartPois != null)
             {
                 var anchors = new List<(Node Node, Transform Icon)>();
-                for (int i = 0; i < points.Count; i++)
+                for (int i = 0; i < chartPois.Count; i++)
                 {
-                    var poi = points[i];
+                    var poi = chartPois[i];
                     if (poi == null || !poi.visible || poi.unknown || poi.node == null || !poi.node.IsSeen()) continue;
 
-                    var anchor = poi.iconHolder;
-                    if (anchor == null || !anchor.activeInHierarchy) continue;
-                    anchors.Add((poi.node, anchor.transform));
-                    if (Contains(circle, rect, anchor.transform.position))
-                        Add(candidates, poi.node);
+                    var iconHolder = poi.iconHolder;
+                    if (iconHolder == null || !iconHolder.activeInHierarchy) continue;
+                    anchors.Add((poi.node, iconHolder.transform));
+                    if (Contains(circle, rect, iconHolder.transform.position))
+                        AddCandidate(candidateNodeUids, poi.node);
                 }
                 try
                 {
-                    projectedRoadNodes = AddRoadNodes(chart, circle, rect, anchors, candidates);
+                    projectedRoadNodes = AddRoadNodes(chart, circle, rect, anchors, candidateNodeUids);
                 }
                 catch (Exception error)
                 {
@@ -71,17 +71,17 @@ internal static class ChartMarkerTargets
         }
 
         // If the marker circle is unavailable, fall back to its node when the Chart exposes it.
-        if (circle == null && shownNode != null && shownNode.IsSeen() && IsPublicPoint(shownNode, chart))
-            Add(candidates, shownNode);
+        if (circle == null && markerNode != null && markerNode.IsSeen() && IsPublicPoint(markerNode, chart))
+            AddCandidate(candidateNodeUids, markerNode);
 
-        traceLog?.LogInfo($"NAV_MARKER area title={title} type={marker.GetMarkerType()} range={range} " +
-            $"circle={circle != null} projection={projectedRoadNodes} visibleCandidates={candidates.Count}");
-        if (candidates.Count != 0) navigator.SelectArea(title, candidates);
+        traceLog?.LogInfo($"NAV_MARKER area title={title} type={marker.GetMarkerType()} range={markerRadius} " +
+            $"circle={circle != null} projection={projectedRoadNodes} visibleCandidates={candidateNodeUids.Count}");
+        if (candidateNodeUids.Count != 0) navigator.SelectArea(title, candidateNodeUids);
         else traceLog?.LogInfo($"NAV_MARKER unavailable title={title} reason=no-known-area-entry");
     }
 
     private static bool AddRoadNodes(ChartUI chart, RectTransform circle, Rect rect,
-        List<(Node Node, Transform Icon)> anchors, HashSet<string> candidates)
+        List<(Node Node, Transform Icon)> anchors, HashSet<string> candidateNodeUids)
     {
         if (anchors.Count < 3) return false;
         var frames = new[] { chart.poiHolder, chart.tileHolder, chart.childHolder?.transform,
@@ -92,21 +92,22 @@ internal static class ChartMarkerTargets
         foreach (var frame in frames)
         {
             if (frame == null) continue;
-            bool matches = true;
-            bool distinct = false;
-            var first = circle.InverseTransformPoint(anchors[0].Icon.position);
+            bool matchesObservedIcons = true;
+            bool hasSeparatedAnchors = false;
+            var firstIconPosition = circle.InverseTransformPoint(anchors[0].Icon.position);
             for (int i = 0; i < anchors.Count && i < 8; i++)
             {
                 var observed = circle.InverseTransformPoint(anchors[i].Icon.position);
                 var projected = circle.InverseTransformPoint(frame.TransformPoint(chart.GetNodePosition(anchors[i].Node)));
                 if (!(DistanceSquared(observed, projected) <= tolerance * tolerance))
                 {
-                    matches = false;
+                    matchesObservedIcons = false;
                     break;
                 }
-                if (DistanceSquared(first, observed) > tolerance * tolerance * 100f) distinct = true;
+                if (DistanceSquared(firstIconPosition, observed) > tolerance * tolerance * 100f)
+                    hasSeparatedAnchors = true;
             }
-            if (!matches || !distinct) continue;
+            if (!matchesObservedIcons || !hasSeparatedAnchors) continue;
 
             var pool = Node.GetPool(false);
             if (pool == null) return false;
@@ -115,7 +116,7 @@ internal static class ChartMarkerTargets
                 var node = pool[i];
                 if (node != null && node.IsSeen() &&
                     Contains(circle, rect, frame.TransformPoint(chart.GetNodePosition(node))))
-                    Add(candidates, node);
+                    AddCandidate(candidateNodeUids, node);
             }
             return true;
         }
@@ -157,9 +158,9 @@ internal static class ChartMarkerTargets
             ? normalRect : null;
     }
 
-    private static void Add(HashSet<string> candidates, Node node)
+    private static void AddCandidate(HashSet<string> candidateNodeUids, Node node)
     {
         string uid = node.GetUID();
-        if (!string.IsNullOrEmpty(uid)) candidates.Add(uid);
+        if (!string.IsNullOrEmpty(uid)) candidateNodeUids.Add(uid);
     }
 }

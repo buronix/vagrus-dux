@@ -10,15 +10,15 @@ internal sealed class RouteNavigator
     private static readonly Color Gold = new Color32(245, 213, 71, 255);
     private static readonly Color Violet = new Color32(193, 92, 240, 255);
     private readonly ManualLogSource traceLog;
-    private readonly Dictionary<string, SpriteRenderer> overlay = new Dictionary<string, SpriteRenderer>(StringComparer.Ordinal);
-    private readonly Dictionary<string, Line> liveLines = new Dictionary<string, Line>(StringComparer.Ordinal);
+    private readonly Dictionary<string, SpriteRenderer> overlayByLineUid = new Dictionary<string, SpriteRenderer>(StringComparer.Ordinal);
+    private readonly Dictionary<string, Line> liveLinesByUid = new Dictionary<string, Line>(StringComparer.Ordinal);
     private string destinationUid;
-    private HashSet<string> areaCandidates;
+    private HashSet<string> areaCandidateUids;
     private string destinationName;
-    private string lastOrigin;
+    private string lastOriginUid;
     private (int Move, int March, int MarchMax) lastMovement;
     private List<RouteEdge> route;
-    private bool dirty;
+    private bool routeNeedsRebuild;
     private IntPtr mapPointer;
     private int lastDrawCount = -1;
 
@@ -40,29 +40,29 @@ internal sealed class RouteNavigator
         mapPointer = map.Pointer;
         destinationName = title ?? node.GetName(false, false);
         destinationUid = uid;
-        areaCandidates = null;
-        dirty = true;
+        areaCandidateUids = null;
+        routeNeedsRebuild = true;
         traceLog?.LogInfo($"NAV_DESTINATION {destinationName} ({uid})");
     }
 
     /// <summary>Selects an area whose reachable entry will be chosen by movement cost.</summary>
     /// <param name="title">Chart marker title used in diagnostics.</param>
-    /// <param name="candidates">Known node UIDs that can satisfy the destination.</param>
-    public void SelectArea(string title, HashSet<string> candidates)
+    /// <param name="candidateNodeUids">Known node UIDs that can satisfy the destination.</param>
+    public void SelectArea(string title, HashSet<string> candidateNodeUids)
     {
         // Keep a valid selection when the newly selected area has no usable entry.
         var map = Map.Instance;
-        if (map == null || candidates.Count == 0) return;
+        if (map == null || candidateNodeUids.Count == 0) return;
         mapPointer = map.Pointer;
         destinationName = $"Area: {title}";
         destinationUid = null;
-        areaCandidates = candidates;
-        dirty = true;
-        traceLog?.LogInfo($"NAV_DESTINATION_AREA {title} candidates={candidates.Count}");
+        areaCandidateUids = candidateNodeUids;
+        routeNeedsRebuild = true;
+        traceLog?.LogInfo($"NAV_DESTINATION_AREA {title} candidates={candidateNodeUids.Count}");
     }
 
     /// <summary>Marks the route for recalculation on the next eligible update.</summary>
-    public void Invalidate() => dirty = true;
+    public void Invalidate() => routeNeedsRebuild = true;
 
     /// <summary>Updates the active route when needed and draws its eligible segments on the travel map.</summary>
     /// <param name="caravan">Current caravan, which supplies the origin and movement budget.</param>
@@ -75,7 +75,7 @@ internal sealed class RouteNavigator
             Reset();
             return;
         }
-        if ((destinationUid == null && areaCandidates == null) || !map.IsVisible() ||
+        if ((destinationUid == null && areaCandidateUids == null) || !map.IsVisible() ||
             (ChartUI.Instance != null && ChartUI.Instance.IsTop()))
         {
             // Hiding the travel map clears its sprites while keeping the selected destination.
@@ -86,8 +86,8 @@ internal sealed class RouteNavigator
         // The native movement range becomes available once the travel map is initialized.
         var origin = caravan.curNode;
         if (origin == null || map.nodesInMovementRange == null || map.nodesInMovementRange.Count == 0) return;
-        string uid = origin.GetUID();
-        if (uid == destinationUid || (areaCandidates != null && areaCandidates.Contains(uid)))
+        string originUid = origin.GetUID();
+        if (originUid == destinationUid || (areaCandidateUids != null && areaCandidateUids.Contains(originUid)))
         {
             traceLog?.LogInfo($"NAV_ARRIVED {destinationName}");
             Reset();
@@ -96,12 +96,12 @@ internal sealed class RouteNavigator
 
         var movement = (Move: Math.Max(0, caravan.GetMove()), March: Math.Max(0, caravan.GetMarch()),
             MarchMax: Math.Max(0, caravan.GetMaxMarch()));
-        if (dirty || lastOrigin != uid || lastMovement != movement || RouteWeightsChanged())
+        if (routeNeedsRebuild || lastOriginUid != originUid || lastMovement != movement || RouteWeightsChanged())
         {
-            if (!Rebuild(uid)) return;
-            lastOrigin = uid;
+            if (!Rebuild(originUid)) return;
+            lastOriginUid = originUid;
             lastMovement = movement;
-            dirty = false;
+            routeNeedsRebuild = false;
         }
         Draw(movement);
     }
@@ -111,19 +111,19 @@ internal sealed class RouteNavigator
         if (route == null) return false;
         foreach (var edge in route)
         {
-            if (!liveLines.TryGetValue(edge.Uid, out var line) || line == null ||
+            if (!liveLinesByUid.TryGetValue(edge.Uid, out var line) || line == null ||
                 line.Movepoint != edge.Cost || line.IsHiddenForCostPurposes) return true;
         }
         return false;
     }
 
-    private bool Rebuild(string origin)
+    private bool Rebuild(string originUid)
     {
         var pool = Line.GetPool(false);
         if (pool == null || pool.Count == 0) return false;
         var edges = new List<RouteEdge>(pool.Count);
         // RouteSearch works with IDs and costs. Keep the matching game lines for drawing.
-        liveLines.Clear();
+        liveLinesByUid.Clear();
         for (int i = 0; i < pool.Count; i++)
         {
             var line = pool[i];
@@ -136,13 +136,13 @@ internal sealed class RouteNavigator
             string fromUid = from.GetUID();
             string toUid = to.GetUID();
             if (string.IsNullOrEmpty(uid) || string.IsNullOrEmpty(fromUid) || string.IsNullOrEmpty(toUid) ||
-                !liveLines.TryAdd(uid, line)) continue;
+                !liveLinesByUid.TryAdd(uid, line)) continue;
             edges.Add(new RouteEdge(uid, fromUid, toUid, cost));
         }
-        string areaEntry = null;
-        route = areaCandidates == null
-            ? RouteSearch.Find(edges, origin, destinationUid)
-            : RouteSearch.FindNearest(edges, origin, areaCandidates, out areaEntry);
+        string areaEntryUid = null;
+        route = areaCandidateUids == null
+            ? RouteSearch.Find(edges, originUid, destinationUid)
+            : RouteSearch.FindNearest(edges, originUid, areaCandidateUids, out areaEntryUid);
         lastDrawCount = -1;
         if (traceLog == null) return true;
         if (route == null)
@@ -153,7 +153,7 @@ internal sealed class RouteNavigator
         {
             int cost = 0;
             foreach (var edge in route) cost += edge.Cost;
-            string entry = areaEntry == null ? "" : $" entry={areaEntry}";
+            string entry = areaEntryUid == null ? "" : $" entry={areaEntryUid}";
             traceLog.LogInfo($"NAV_ROUTE destination={destinationName} cost={cost} segments={route.Count}{entry}");
         }
         return true;
@@ -161,29 +161,29 @@ internal sealed class RouteNavigator
 
     private void Draw((int Move, int March, int MarchMax) movement)
     {
-        var wanted = new HashSet<string>(StringComparer.Ordinal);
-        var limits = RouteSearch.Budgets(movement.Move, movement.March, movement.MarchMax);
-        int spent = 0;
+        var drawableLineUids = new HashSet<string>(StringComparer.Ordinal);
+        var movementLimits = RouteSearch.Budgets(movement.Move, movement.March, movement.MarchMax);
+        int cumulativeCost = 0;
         if (route != null)
         {
             foreach (var edge in route)
             {
                 // Every step counts toward the day's budget, even when its road cannot be drawn yet.
-                spent += edge.Cost;
-                if (spent > limits.Total) break;
-                if (!liveLines.TryGetValue(edge.Uid, out var line) || line == null ||
+                cumulativeCost += edge.Cost;
+                if (cumulativeCost > movementLimits.Total) break;
+                if (!liveLinesByUid.TryGetValue(edge.Uid, out var line) || line == null ||
                     !line.IsSeen() || !line.IsVisible()) continue;
                 var native = line.Renderer;
                 if (native == null || native.sprite == null || !native.enabled || !native.gameObject.activeInHierarchy) continue;
-                wanted.Add(edge.Uid);
-                if (!overlay.TryGetValue(edge.Uid, out var layer) || layer == null)
+                drawableLineUids.Add(edge.Uid);
+                if (!overlayByLineUid.TryGetValue(edge.Uid, out var layer) || layer == null)
                 {
                     var holder = new GameObject("VagrusRouteNavigator.Halo");
                     try
                     {
                         holder.transform.SetParent(native.transform, false);
                         layer = holder.AddComponent<SpriteRenderer>();
-                        overlay[edge.Uid] = layer;
+                        overlayByLineUid[edge.Uid] = layer;
                     }
                     catch
                     {
@@ -203,21 +203,23 @@ internal sealed class RouteNavigator
                 layer.transform.localScale = size.x >= size.y
                     ? new Vector3(1f, 1.65f, 1f)
                     : new Vector3(1.65f, 1f, 1f);
-                layer.color = spent <= limits.Normal ? Green : spent <= limits.Moderate ? Gold : Violet;
+                layer.color = cumulativeCost <= movementLimits.Normal ? Green :
+                    cumulativeCost <= movementLimits.Moderate ? Gold : Violet;
             }
         }
-        var expired = new List<string>();
-        foreach (var entry in overlay)
+        var expiredLineUids = new List<string>();
+        foreach (var entry in overlayByLineUid)
         {
-            if (wanted.Contains(entry.Key)) continue;
+            if (drawableLineUids.Contains(entry.Key)) continue;
             if (entry.Value != null) UnityEngine.Object.Destroy(entry.Value.gameObject);
-            expired.Add(entry.Key);
+            expiredLineUids.Add(entry.Key);
         }
-        foreach (var uid in expired) overlay.Remove(uid);
-        if (traceLog != null && wanted.Count != lastDrawCount)
+        foreach (var uid in expiredLineUids) overlayByLineUid.Remove(uid);
+        if (traceLog != null && drawableLineUids.Count != lastDrawCount)
         {
-            lastDrawCount = wanted.Count;
-            traceLog.LogInfo($"NAV_OVERLAY destination={destinationName} lines={wanted.Count} budgets={limits.Normal}/{limits.Moderate}/{limits.Total}");
+            lastDrawCount = drawableLineUids.Count;
+            traceLog.LogInfo($"NAV_OVERLAY destination={destinationName} lines={drawableLineUids.Count} " +
+                $"budgets={movementLimits.Normal}/{movementLimits.Moderate}/{movementLimits.Total}");
         }
     }
 
@@ -225,20 +227,20 @@ internal sealed class RouteNavigator
     {
         ClearOverlay();
         destinationUid = null;
-        areaCandidates = null;
+        areaCandidateUids = null;
         destinationName = null;
-        lastOrigin = null;
+        lastOriginUid = null;
         route = null;
-        liveLines.Clear();
+        liveLinesByUid.Clear();
         mapPointer = IntPtr.Zero;
     }
 
     private void ClearOverlay()
     {
-        foreach (var layer in overlay.Values)
+        foreach (var layer in overlayByLineUid.Values)
         {
             if (layer != null) UnityEngine.Object.Destroy(layer.gameObject);
         }
-        overlay.Clear();
+        overlayByLineUid.Clear();
     }
 }

@@ -6,9 +6,9 @@ using BepInEx.Logging;
 internal sealed class CampDiagnostics
 {
     private readonly ManualLogSource log;
-    private Caravan caravan;
-    private string lastPreview;
-    private (int Move, int March)? beforeEnd;
+    private Caravan observedCaravan;
+    private string lastCampPreview;
+    private (int Move, int March)? movementBeforeEndDay;
     private bool failed;
 
     public CampDiagnostics(ManualLogSource log)
@@ -23,25 +23,26 @@ internal sealed class CampDiagnostics
         if (failed) return;
         try
         {
-            caravan = current;
+            observedCaravan = current;
             if (current.curNode == null) return;
             var camp = current.campUI;
             if (camp != null && current.IsOpenCampUI() && camp.IsTop())
             {
                 string preview = Describe(current, camp);
-                if (preview != lastPreview)
+                if (preview != lastCampPreview)
                 {
-                    lastPreview = preview;
+                    lastCampPreview = preview;
                     log.LogInfo($"NAV_CAMP_PREVIEW {preview}");
                 }
                 return;
             }
 
-            lastPreview = null;
+            lastCampPreview = null;
             // The daily refill is observable after the camp UI closes and either counter increases.
-            if (beforeEnd is { } before && (current.GetMove() > before.Move || current.GetMarch() > before.March))
+            if (movementBeforeEndDay is { } previousMovement &&
+                (current.GetMove() > previousMovement.Move || current.GetMarch() > previousMovement.March))
             {
-                beforeEnd = null;
+                movementBeforeEndDay = null;
                 log.LogInfo($"NAV_CAMP_RESULT {Describe(current, null)}");
             }
         }
@@ -55,14 +56,14 @@ internal sealed class CampDiagnostics
     /// <param name="camp">Camp screen whose settings are about to be committed.</param>
     public void Commit(CampUI camp)
     {
-        if (failed || caravan == null) return;
+        if (failed || observedCaravan == null) return;
         try
         {
-            var before = (caravan.GetMove(), caravan.GetMarch());
-            string data = Describe(caravan, camp);
-            beforeEnd = before;
-            log.LogInfo($"NAV_CAMP_COMMIT {data}");
-            var tooltip = Regex.Replace(caravan.GetMarchTooltip() ?? "", @"\s+", " ").Trim();
+            var currentMovement = (observedCaravan.GetMove(), observedCaravan.GetMarch());
+            string campSnapshot = Describe(observedCaravan, camp);
+            movementBeforeEndDay = currentMovement;
+            log.LogInfo($"NAV_CAMP_COMMIT {campSnapshot}");
+            var tooltip = Regex.Replace(observedCaravan.GetMarchTooltip() ?? "", @"\s+", " ").Trim();
             log.LogInfo($"NAV_CAMP_MARCH_TOOLTIP {tooltip}");
         }
         catch (Exception error)

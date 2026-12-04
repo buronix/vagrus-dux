@@ -45,30 +45,30 @@ internal static class RouteSearch
     {
         reached = null;
         if (destinations.Count == 0) return null;
-        var adjacent = new Dictionary<string, List<RouteEdge>>(StringComparer.Ordinal);
+        var outgoingEdgesByNode = new Dictionary<string, List<RouteEdge>>(StringComparer.Ordinal);
         foreach (var edge in edges)
         {
             // Both directions use the same movement cost and refer to the same map renderer.
-            Add(adjacent, edge);
-            Add(adjacent, new RouteEdge(edge.Uid, edge.To, edge.From, edge.Cost));
+            AddOutgoingEdge(outgoingEdgesByNode, edge);
+            AddOutgoingEdge(outgoingEdgesByNode, new RouteEdge(edge.Uid, edge.To, edge.From, edge.Cost));
         }
 
-        var distance = new Dictionary<string, int>(StringComparer.Ordinal) { [origin] = 0 };
-        var previous = new Dictionary<string, RouteEdge>(StringComparer.Ordinal);
+        var bestCostByNode = new Dictionary<string, int>(StringComparer.Ordinal) { [origin] = 0 };
+        var incomingEdgeByNode = new Dictionary<string, RouteEdge>(StringComparer.Ordinal);
         // The sequence preserves discovery order when several queue entries have the same cost.
-        var queue = new System.Collections.Generic.PriorityQueue<string, (int Cost, long Tie)>();
+        var queue = new System.Collections.Generic.PriorityQueue<string, (int Cost, long Sequence)>();
         long sequence = 0;
         queue.Enqueue(origin, (0, sequence++));
 
         while (queue.TryDequeue(out var node, out var priority))
         {
             // A cheaper path may have been queued after this entry.
-            if (priority.Cost != distance[node]) continue;
+            if (priority.Cost != bestCostByNode[node]) continue;
             if (destinations.Contains(node))
             {
                 reached = node;
                 var path = new List<RouteEdge>();
-                while (previous.TryGetValue(node, out var step))
+                while (incomingEdgeByNode.TryGetValue(node, out var step))
                 {
                     path.Add(step);
                     node = step.From;
@@ -76,14 +76,14 @@ internal static class RouteSearch
                 path.Reverse();
                 return path;
             }
-            if (!adjacent.TryGetValue(node, out var neighbours)) continue;
-            foreach (var edge in neighbours)
+            if (!outgoingEdgesByNode.TryGetValue(node, out var outgoingEdges)) continue;
+            foreach (var edge in outgoingEdges)
             {
-                int candidate = checked(priority.Cost + edge.Cost);
-                if (distance.TryGetValue(edge.To, out int known) && known <= candidate) continue;
-                distance[edge.To] = candidate;
-                previous[edge.To] = edge;
-                queue.Enqueue(edge.To, (candidate, sequence++));
+                int candidateCost = checked(priority.Cost + edge.Cost);
+                if (bestCostByNode.TryGetValue(edge.To, out int bestCost) && bestCost <= candidateCost) continue;
+                bestCostByNode[edge.To] = candidateCost;
+                incomingEdgeByNode[edge.To] = edge;
+                queue.Enqueue(edge.To, (candidateCost, sequence++));
             }
         }
         return null;
@@ -97,9 +97,9 @@ internal static class RouteSearch
     public static (int Normal, int Moderate, int Total) Budgets(int normal, int marchRemaining, int marchMax)
     {
         // March already spent today counts against the first tier, which rounds half the maximum up.
-        int spent = Math.Max(0, marchMax - marchRemaining);
+        int marchSpent = Math.Max(0, marchMax - marchRemaining);
         int halfRoundedUp = marchMax / 2 + marchMax % 2;
-        int moderateRemaining = Math.Min(marchRemaining, Math.Max(0, halfRoundedUp - spent));
+        int moderateRemaining = Math.Min(marchRemaining, Math.Max(0, halfRoundedUp - marchSpent));
         return (normal, normal + moderateRemaining, normal + marchRemaining);
     }
 
@@ -111,13 +111,13 @@ internal static class RouteSearch
         return x * x + y * y <= 1f;
     }
 
-    private static void Add(Dictionary<string, List<RouteEdge>> adjacent, RouteEdge edge)
+    private static void AddOutgoingEdge(Dictionary<string, List<RouteEdge>> outgoingEdgesByNode, RouteEdge edge)
     {
-        if (!adjacent.TryGetValue(edge.From, out var list))
+        if (!outgoingEdgesByNode.TryGetValue(edge.From, out var outgoingEdges))
         {
-            list = new List<RouteEdge>();
-            adjacent.Add(edge.From, list);
+            outgoingEdges = new List<RouteEdge>();
+            outgoingEdgesByNode.Add(edge.From, outgoingEdges);
         }
-        list.Add(edge);
+        outgoingEdges.Add(edge);
     }
 }

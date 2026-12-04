@@ -16,18 +16,18 @@ public sealed class RouteDiagnostics : BasePlugin
     private static readonly Stopwatch Clock = Stopwatch.StartNew();
     private static ManualLogSource logger;
     private static ManualLogSource traceLog;
-    private static long nextSample;
-    private static string lastTravel;
-    private static string lastChart;
+    private static long nextSampleMilliseconds;
+    private static string lastTravelSnapshot;
+    private static string lastChartSelection;
     private static bool travelErrorLogged;
     private static bool chartErrorLogged;
     private static bool edgeErrorLogged;
     private static bool clickErrorLogged;
-    private static readonly HashSet<string> PreviewEdges = new HashSet<string>();
-    private static bool previewObserved;
+    private static readonly HashSet<string> LoggedRouteEdges = new HashSet<string>();
+    private static bool hasObservedNodeClick;
     private static GraphExport graphExport;
     private static RouteNavigator navigator;
-    private static bool navigatorErrorLogged;
+    private static bool navigatorUpdatesDisabled;
     private static CampDiagnostics campDiagnostics;
     private static bool markerErrorLogged;
 
@@ -68,28 +68,29 @@ public sealed class RouteDiagnostics : BasePlugin
         logger.LogInfo("Vagrus Dux ready.");
     }
 
-    private static void TryPatch(Harmony harmony, Type type, string original, string postfix, string prefix = null)
+    private static void TryPatch(Harmony harmony, Type targetType, string targetMethodName,
+        string postfixMethodName, string prefixMethodName = null)
     {
         try
         {
-            var method = AccessTools.Method(type, original)
-                ?? throw new MissingMethodException(type.FullName, original);
-            harmony.Patch(method,
-                prefix: prefix == null ? null : new HarmonyMethod(typeof(RouteDiagnostics), prefix),
-                postfix: postfix == null ? null : new HarmonyMethod(typeof(RouteDiagnostics), postfix));
-            traceLog?.LogInfo($"Hook attached: {type.Name}.{original}");
+            var targetMethod = AccessTools.Method(targetType, targetMethodName)
+                ?? throw new MissingMethodException(targetType.FullName, targetMethodName);
+            harmony.Patch(targetMethod,
+                prefix: prefixMethodName == null ? null : new HarmonyMethod(typeof(RouteDiagnostics), prefixMethodName),
+                postfix: postfixMethodName == null ? null : new HarmonyMethod(typeof(RouteDiagnostics), postfixMethodName));
+            traceLog?.LogInfo($"Hook attached: {targetType.Name}.{targetMethodName}");
         }
         catch (Exception error)
         {
-            logger.LogError($"Hook failed: {type.Name}.{original}: {error}");
+            logger.LogError($"Hook failed: {targetType.Name}.{targetMethodName}: {error}");
         }
     }
 
     public static void AfterCaravanUpdate(Caravan __instance)
     {
         // LateUpdate runs every frame. Share a 500 ms interval across navigation and diagnostics.
-        if (Clock.ElapsedMilliseconds < nextSample) return;
-        nextSample = Clock.ElapsedMilliseconds + 500;
+        if (Clock.ElapsedMilliseconds < nextSampleMilliseconds) return;
+        nextSampleMilliseconds = Clock.ElapsedMilliseconds + 500;
         campDiagnostics?.Observe(__instance);
 
         try
@@ -105,42 +106,42 @@ public sealed class RouteDiagnostics : BasePlugin
             if (traceLog == null) return;
 
             var target = __instance.targetNode;
-            var selection = __instance.selectedNode;
-            var path = __instance.movePathFull;
+            var selectedNode = __instance.selectedNode;
+            var travelPath = __instance.movePathFull;
             var normalRange = map.nodesInMovementRange;
             var marchRange = map.nodesInMarchMovementRange;
             var planningRange = map.nodesInPlanningRange;
-            var snapshot = $"origin={Describe(origin)} target={Describe(target)} selected={Describe(selection)} " +
+            var snapshot = $"origin={Describe(origin)} target={Describe(target)} selected={Describe(selectedNode)} " +
                 $"move={__instance.GetMove()} maxMove={__instance.GetMaxMove()} " +
                 $"march={__instance.GetMarch()} maxMarch={__instance.GetMaxMarch()} " +
                 $"actMarchBase={__instance.GetActMarchBase()} maxMarchBase={__instance.GetMaxMarchBase()} " +
                 $"movePlusMarch={__instance.GetMovePlusMarch()} canMarch={__instance.CanMarch()} " +
                 $"rangeCounts={normalRange?.Count ?? -1}/{marchRange?.Count ?? -1}/{planningRange?.Count ?? -1} " +
-                $"pathNodes={path?.Count ?? -1}";
+                $"pathNodes={travelPath?.Count ?? -1}";
             var detail = new StringBuilder(snapshot);
             if (target != null)
             {
                 detail.Append($" targetRangeCosts={Lookup(normalRange, target)}/{Lookup(marchRange, target)}/{Lookup(planningRange, target)}");
             }
-            if (path != null && path.Count > 0)
+            if (travelPath != null && travelPath.Count > 0)
             {
-                var previous = origin;
-                for (int index = 0; index < path.Count && index < 24; index++)
+                var previousNode = origin;
+                for (int index = 0; index < travelPath.Count && index < 24; index++)
                 {
-                    var node = path[index];
+                    var node = travelPath[index];
                     if (node == null) break;
-                    if (previous.GetUID() == node.GetUID()) continue;
-                    var line = Node.FindLineByNodes(previous, node);
+                    if (previousNode.GetUID() == node.GetUID()) continue;
+                    var line = Node.FindLineByNodes(previousNode, node);
                     detail.Append(line == null
                         ? $" edge=missing:{node.GetUID()}"
                         : $" edge={line.GetUID()}:{line.Movepoint}:{line.MovepointFloat:0.##}:{line.Hidden}:{line.visibleForPathFinder}");
-                    previous = node;
+                    previousNode = node;
                 }
             }
-            var current = detail.ToString();
-            if (current == lastTravel) return;
-            lastTravel = current;
-            logger.LogInfo($"NAV_TRAVEL {current}");
+            var travelSnapshot = detail.ToString();
+            if (travelSnapshot == lastTravelSnapshot) return;
+            lastTravelSnapshot = travelSnapshot;
+            logger.LogInfo($"NAV_TRAVEL {travelSnapshot}");
         }
         catch (Exception error)
         {
@@ -150,12 +151,11 @@ public sealed class RouteDiagnostics : BasePlugin
         }
     }
 
-    public static void AfterChartClick(ChartUI __instance, POI __0)
+    public static void AfterChartClick(ChartUI __instance, [HarmonyArgument(0)] POI poi)
     {
-        // Harmony binds __instance to the patched object and __0 to its first argument.
         try
         {
-            if (__instance.IsTop() && __0 != null && !__0.unknown) navigator?.Select(__0.node);
+            if (__instance.IsTop() && poi != null && !poi.unknown) navigator?.Select(poi.node);
         }
         catch (Exception error)
         {
@@ -163,12 +163,12 @@ public sealed class RouteDiagnostics : BasePlugin
         }
     }
 
-    public static void AfterMarkerClick(ChartUI __instance, POIAreaMarker __0)
+    public static void AfterMarkerClick(ChartUI __instance, [HarmonyArgument(0)] POIAreaMarker marker)
     {
         if (navigator == null) return;
         try
         {
-            ChartMarkerTargets.Select(__instance, __0, navigator, logger, traceLog);
+            ChartMarkerTargets.Select(__instance, marker, navigator, logger, traceLog);
         }
         catch (Exception error)
         {
@@ -186,7 +186,7 @@ public sealed class RouteDiagnostics : BasePlugin
     {
         try
         {
-            if (!navigatorErrorLogged) navigator?.Update(caravan, map);
+            if (!navigatorUpdatesDisabled) navigator?.Update(caravan, map);
         }
         catch (Exception error)
         {
@@ -197,8 +197,8 @@ public sealed class RouteDiagnostics : BasePlugin
     private static void LogNavigatorError(Exception error)
     {
         // After a navigation failure, clear the overlay and stop subsequent updates for this session.
-        if (navigatorErrorLogged) return;
-        navigatorErrorLogged = true;
+        if (navigatorUpdatesDisabled) return;
+        navigatorUpdatesDisabled = true;
         logger.LogWarning($"NAV_NAVIGATOR_ERROR {error}");
         try { navigator?.Reset(); }
         catch (Exception cleanupError) { logger.LogWarning($"NAV_NAVIGATOR_CLEANUP_ERROR {cleanupError}"); }
@@ -207,8 +207,8 @@ public sealed class RouteDiagnostics : BasePlugin
     public static void BeforeNodeClick()
     {
         // Start a fresh set of native route-colour observations for each click.
-        previewObserved = true;
-        PreviewEdges.Clear();
+        hasObservedNodeClick = true;
+        LoggedRouteEdges.Clear();
     }
 
     public static void AfterNodeClick(Node __instance)
@@ -230,18 +230,25 @@ public sealed class RouteDiagnostics : BasePlugin
         }
     }
 
-    public static void AfterRouteColor(bool __2, bool __3, int __4,
-        bool __5, bool __6, bool __7, Node __10, Line __11)
+    public static void AfterRouteColor(
+        [HarmonyArgument(2)] bool activePath,
+        [HarmonyArgument(3)] bool partOfPath,
+        [HarmonyArgument(4)] int movementDistanceOnPath,
+        [HarmonyArgument(5)] bool insidePlanningRange,
+        [HarmonyArgument(6)] bool insideMarchMovementRange,
+        [HarmonyArgument(7)] bool insideMovementRange,
+        [HarmonyArgument(10)] Node node,
+        [HarmonyArgument(11)] Line line)
     {
-        // Numeric parameter names bind by position in Caravan.UpdateRouteColor.
-        if (!previewObserved || (!__2 && !__3) || PreviewEdges.Count >= 48) return;
+        // The indices correspond to the game method's argument positions.
+        if (!hasObservedNodeClick || (!activePath && !partOfPath) || LoggedRouteEdges.Count >= 48) return;
         try
         {
-            if (__11 == null) return;
-            string entry = $"line={__11.GetUID()} node={Describe(__10)} " +
-                $"cost={__11.Movepoint} pathDistance={__4} active={__2} part={__3} " +
-                $"inPlanning={__5} inMarch={__6} inMove={__7}";
-            if (PreviewEdges.Add(entry)) logger.LogInfo($"NAV_EDGE {entry}");
+            if (line == null) return;
+            string entry = $"line={line.GetUID()} node={Describe(node)} " +
+                $"cost={line.Movepoint} pathDistance={movementDistanceOnPath} active={activePath} part={partOfPath} " +
+                $"inPlanning={insidePlanningRange} inMarch={insideMarchMovementRange} inMove={insideMovementRange}";
+            if (LoggedRouteEdges.Add(entry)) logger.LogInfo($"NAV_EDGE {entry}");
         }
         catch (Exception error)
         {
@@ -258,12 +265,12 @@ public sealed class RouteDiagnostics : BasePlugin
             if (!__instance.IsTop()) return;
             var poi = __instance.GetPickedPOI();
             var node = poi?.node;
-            var current = node == null
+            var chartSelection = node == null
                 ? "selection=none"
                 : $"selection={Describe(node)} unknown={poi.unknown} seen={node.IsSeen()} chartVisible={node.IsVisibleOnChart()}";
-            if (current == lastChart) return;
-            lastChart = current;
-            logger.LogInfo($"NAV_CHART {current}");
+            if (chartSelection == lastChartSelection) return;
+            lastChartSelection = chartSelection;
+            logger.LogInfo($"NAV_CHART {chartSelection}");
         }
         catch (Exception error)
         {
