@@ -58,13 +58,6 @@ bash scripts/build.sh "$HOME/.local/share/Steam/steamapps/common/Vagrus - The Ri
 
 Both commands build the plugin from source and run the same MSBuild packaging target. The ZIP in `dist/` contains the Dux DLL, installers, documentation and license notices.
 
-To publish a new version, update the version in the project and in the `BepInPlugin` attribute, update the changelog and build the commit you intend to tag. From an authenticated [GitHub CLI](https://cli.github.com/) session, for example:
-
-```bash
-gh release create v0.5.1 dist/vagrus-dux-0.5.1.zip --target "$(git rev-parse HEAD)" \
-  --title "Vagrus Dux 0.5.1" --notes-file CHANGELOG.md --prerelease
-```
-
 ## Local diagnostics
 
 The default configuration logs a startup message and warnings or errors when needed. The navigation hooks remain active. Diagnostic-only hooks for travel clicks, native route colours, Chart previews and camp are enabled on demand, with logs written locally to `BepInEx/LogOutput.log`.
