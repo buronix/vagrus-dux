@@ -2,6 +2,8 @@
 
 # Vagrus Dux
 
+[View Vagrus Dux on Nexus Mods](https://www.nexusmods.com/vagrustherivenrealms/mods/28)
+
 *Dux viae*, guide of the road. A route planner for **Vagrus – The Riven Realms**.
 
 Pick a settlement or a visible quest or event marker in the Chart, then return to the travel map. Dux finds the lowest-cost route using the game's road costs and highlights known segments within the current day's budget.
