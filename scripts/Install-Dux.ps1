@@ -7,8 +7,8 @@ $plugins = 'BepInEx/plugins'
 $dux = "$plugins/VagrusDux"
 $assembly = 'VagrusRouteNavigator.Diagnostics.dll'
 if (!(Test-Path -LiteralPath (Join-Path $game 'Vagrus.exe') -PathType Leaf) -or
-    !(Test-Path -LiteralPath (Join-Path $game "$plugins/VagrusModFramework/VagrusModFramework.dll") -PathType Leaf)) {
-    throw 'Install Vagrus Mod Framework in the Windows build of Vagrus first.'
+    !(Test-Path -LiteralPath (Join-Path $game 'BepInEx/core/BepInEx.Unity.IL2CPP.dll') -PathType Leaf)) {
+    throw 'Install BepInEx 6 for Unity IL2CPP in the Windows build of Vagrus first.'
 }
 $source = Join-Path $PSScriptRoot $dux
 if (!(Test-Path -LiteralPath (Join-Path $source $assembly) -PathType Leaf)) {
@@ -21,7 +21,7 @@ if (Test-Path -LiteralPath (Join-Path $game "$plugins/VagrusRouteNavigator.Diagn
 $target = Join-Path $game $dux
 if ($game -ne $PSScriptRoot) {
     New-Item -ItemType Directory -Path $target -Force | Out-Null
-    foreach ($file in @($assembly, 'README.md', 'CHANGELOG.md', 'LICENSE')) {
+    foreach ($file in @($assembly, 'README.md', 'CHANGELOG.md', 'LICENSE', 'THIRD-PARTY-NOTICES.md')) {
         Copy-Item -LiteralPath (Join-Path $source $file) -Destination (Join-Path $target $file) -Force
     }
 }

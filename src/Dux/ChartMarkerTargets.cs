@@ -5,7 +5,8 @@ using UnityEngine;
 
 internal static class ChartMarkerTargets
 {
-    public static void Select(ChartUI chart, POIAreaMarker marker, RouteNavigator navigator, ManualLogSource log)
+    public static void Select(ChartUI chart, POIAreaMarker marker, RouteNavigator navigator,
+        ManualLogSource log, ManualLogSource traceLog)
     {
         if (marker == null || !marker.Visible || !chart.IsTop()) return;
 
@@ -15,7 +16,7 @@ internal static class ChartMarkerTargets
         var shownNode = marker.Node;
         if (!float.IsFinite(range) || range < 0f)
         {
-            log.LogInfo($"NAV_MARKER unavailable title={title} reason=invalid-range");
+            traceLog?.LogInfo($"NAV_MARKER unavailable title={title} reason=invalid-range");
             return;
         }
 
@@ -23,10 +24,10 @@ internal static class ChartMarkerTargets
         {
             if (IsPublicPoint(shownNode, chart))
             {
-                log.LogInfo($"NAV_MARKER point title={title} type={marker.GetMarkerType()}");
+                traceLog?.LogInfo($"NAV_MARKER point title={title} type={marker.GetMarkerType()}");
                 navigator.Select(shownNode, title);
             }
-            else log.LogInfo($"NAV_MARKER unavailable title={title} reason=no-public-point");
+            else traceLog?.LogInfo($"NAV_MARKER unavailable title={title} reason=no-public-point");
             return;
         }
 
@@ -65,10 +66,10 @@ internal static class ChartMarkerTargets
         if (circle == null && shownNode != null && shownNode.IsSeen() && IsPublicPoint(shownNode, chart))
             Add(candidates, shownNode);
 
-        log.LogInfo($"NAV_MARKER area title={title} type={marker.GetMarkerType()} range={range} " +
+        traceLog?.LogInfo($"NAV_MARKER area title={title} type={marker.GetMarkerType()} range={range} " +
             $"circle={circle != null} projection={projectedRoadNodes} visibleCandidates={candidates.Count}");
         if (candidates.Count != 0) navigator.SelectArea(title, candidates);
-        else log.LogInfo($"NAV_MARKER unavailable title={title} reason=no-known-area-entry");
+        else traceLog?.LogInfo($"NAV_MARKER unavailable title={title} reason=no-known-area-entry");
     }
 
     private static bool AddRoadNodes(ChartUI chart, RectTransform circle, Rect rect,

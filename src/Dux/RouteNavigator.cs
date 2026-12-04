@@ -8,7 +8,7 @@ internal sealed class RouteNavigator
     private static readonly Color Green = new Color32(53, 219, 120, 255);
     private static readonly Color Gold = new Color32(245, 213, 71, 255);
     private static readonly Color Violet = new Color32(193, 92, 240, 255);
-    private readonly ManualLogSource log;
+    private readonly ManualLogSource traceLog;
     private readonly Dictionary<string, SpriteRenderer> overlay = new Dictionary<string, SpriteRenderer>(StringComparer.Ordinal);
     private readonly Dictionary<string, Line> liveLines = new Dictionary<string, Line>(StringComparer.Ordinal);
     private string destinationUid;
@@ -21,9 +21,9 @@ internal sealed class RouteNavigator
     private IntPtr mapPointer;
     private int lastDrawCount = -1;
 
-    public RouteNavigator(ManualLogSource log)
+    public RouteNavigator(ManualLogSource traceLog)
     {
-        this.log = log;
+        this.traceLog = traceLog;
     }
 
     public void Select(Node node, string title = null)
@@ -38,7 +38,7 @@ internal sealed class RouteNavigator
         destinationUid = uid;
         areaCandidates = null;
         dirty = true;
-        log.LogInfo($"NAV_DESTINATION {destinationName} ({uid})");
+        traceLog?.LogInfo($"NAV_DESTINATION {destinationName} ({uid})");
     }
 
     public void SelectArea(string title, HashSet<string> candidates)
@@ -50,7 +50,7 @@ internal sealed class RouteNavigator
         destinationUid = null;
         areaCandidates = candidates;
         dirty = true;
-        log.LogInfo($"NAV_DESTINATION_AREA {title} candidates={candidates.Count}");
+        traceLog?.LogInfo($"NAV_DESTINATION_AREA {title} candidates={candidates.Count}");
     }
 
     public void Invalidate() => dirty = true;
@@ -74,7 +74,7 @@ internal sealed class RouteNavigator
         string uid = origin.GetUID();
         if (uid == destinationUid || (areaCandidates != null && areaCandidates.Contains(uid)))
         {
-            log.LogInfo($"NAV_ARRIVED {destinationName}");
+            traceLog?.LogInfo($"NAV_ARRIVED {destinationName}");
             Reset();
             return;
         }
@@ -128,16 +128,17 @@ internal sealed class RouteNavigator
             ? RouteSearch.Find(edges, origin, destinationUid)
             : RouteSearch.FindNearest(edges, origin, areaCandidates, out areaEntry);
         lastDrawCount = -1;
+        if (traceLog == null) return true;
         if (route == null)
         {
-            log.LogInfo($"NAV_ROUTE unavailable destination={destinationName}");
+            traceLog.LogInfo($"NAV_ROUTE unavailable destination={destinationName}");
         }
         else
         {
             int cost = 0;
             foreach (var edge in route) cost += edge.Cost;
             string entry = areaEntry == null ? "" : $" entry={areaEntry}";
-            log.LogInfo($"NAV_ROUTE destination={destinationName} cost={cost} segments={route.Count}{entry}");
+            traceLog.LogInfo($"NAV_ROUTE destination={destinationName} cost={cost} segments={route.Count}{entry}");
         }
         return true;
     }
@@ -195,10 +196,10 @@ internal sealed class RouteNavigator
             expired.Add(entry.Key);
         }
         foreach (var uid in expired) overlay.Remove(uid);
-        if (wanted.Count != lastDrawCount)
+        if (traceLog != null && wanted.Count != lastDrawCount)
         {
             lastDrawCount = wanted.Count;
-            log.LogInfo($"NAV_OVERLAY destination={destinationName} lines={wanted.Count} budgets={limits.Normal}/{limits.Moderate}/{limits.Total}");
+            traceLog.LogInfo($"NAV_OVERLAY destination={destinationName} lines={wanted.Count} budgets={limits.Normal}/{limits.Moderate}/{limits.Total}");
         }
     }
 

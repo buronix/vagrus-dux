@@ -7,11 +7,13 @@ using BepInEx.Logging;
 using BepInEx.Unity.IL2CPP;
 using HarmonyLib;
 
-[BepInPlugin("local.vagrus.route-navigator.diagnostics", "Vagrus Route Navigator Diagnostics", "0.5.0")]
+[BepInPlugin(PluginId, "Vagrus Dux", "0.5.1")]
 public sealed class RouteDiagnostics : BasePlugin
 {
+    private const string PluginId = "local.vagrus.route-navigator.diagnostics";
     private static readonly Stopwatch Clock = Stopwatch.StartNew();
     private static ManualLogSource logger;
+    private static ManualLogSource traceLog;
     private static long nextSample;
     private static string lastTravel;
     private static string lastChart;
@@ -30,20 +32,29 @@ public sealed class RouteDiagnostics : BasePlugin
     public override void Load()
     {
         logger = Log;
-        var harmony = new Harmony("local.vagrus.route-navigator.diagnostics");
+        var harmony = new Harmony(PluginId);
+        var traceEnabled = Config.Bind("Diagnostics", "Enabled", false,
+            "Enable local diagnostic hooks and verbose navigation logs on the next launch.").Value;
+        var traceCamp = Config.Bind("Diagnostics", "TraceCamp", true,
+            "Include camp traces when Diagnostics.Enabled is true.").Value;
+        traceLog = traceEnabled ? logger : null;
         if (Config.Bind("Graph", "ExportOnLoad", false, "Export one native graph snapshot per launch.").Value)
             graphExport = new GraphExport(logger);
         if (Config.Bind("Navigator", "Enabled", true, "Select a destination from the native Chart.").Value)
-            navigator = new RouteNavigator(logger);
-        if (Config.Bind("Diagnostics", "TraceCamp", true, "Log camp preview and movement and status before and after the day's end.").Value)
+            navigator = new RouteNavigator(traceLog);
+        if (traceEnabled)
         {
-            campDiagnostics = new CampDiagnostics(logger);
-            TryPatch(harmony, typeof(CampUI), nameof(CampUI.ButtonEndDay), null, nameof(BeforeEndDay));
+            if (traceCamp)
+            {
+                campDiagnostics = new CampDiagnostics(logger);
+                TryPatch(harmony, typeof(CampUI), nameof(CampUI.ButtonEndDay), null, nameof(BeforeEndDay));
+            }
+            TryPatch(harmony, typeof(ChartUI), nameof(ChartUI.UpdatePOIBox), nameof(AfterPoiBoxUpdate));
+            TryPatch(harmony, typeof(Node), nameof(Node.Click), nameof(AfterNodeClick), nameof(BeforeNodeClick));
+            TryPatch(harmony, typeof(Caravan), nameof(Caravan.UpdateRouteColor), nameof(AfterRouteColor));
         }
-        TryPatch(harmony, typeof(Caravan), nameof(Caravan.LateUpdate), nameof(AfterCaravanUpdate));
-        TryPatch(harmony, typeof(ChartUI), nameof(ChartUI.UpdatePOIBox), nameof(AfterPoiBoxUpdate));
-        TryPatch(harmony, typeof(Node), nameof(Node.Click), nameof(AfterNodeClick), nameof(BeforeNodeClick));
-        TryPatch(harmony, typeof(Caravan), nameof(Caravan.UpdateRouteColor), nameof(AfterRouteColor));
+        if (navigator != null || traceEnabled || graphExport != null)
+            TryPatch(harmony, typeof(Caravan), nameof(Caravan.LateUpdate), nameof(AfterCaravanUpdate));
         if (navigator != null)
         {
             TryPatch(harmony, typeof(ChartUI), nameof(ChartUI.ClickPOI), nameof(AfterChartClick));
@@ -52,7 +63,7 @@ public sealed class RouteDiagnostics : BasePlugin
             TryPatch(harmony, typeof(Line), nameof(Line.RefreshNotCrossableCosts), nameof(AfterNavigationChanged));
             TryPatch(harmony, typeof(Caravan), nameof(Caravan.RefreshMovementPoints), nameof(AfterNavigationChanged));
         }
-        logger.LogInfo("Route Navigator 0.5.0 ready. Look for NAV_DESTINATION, NAV_MARKER, NAV_ROUTE, NAV_OVERLAY and NAV_CAMP.");
+        logger.LogInfo("Vagrus Dux ready.");
     }
 
     private static void TryPatch(Harmony harmony, Type type, string original, string postfix, string prefix = null)
@@ -64,7 +75,7 @@ public sealed class RouteDiagnostics : BasePlugin
             harmony.Patch(method,
                 prefix: prefix == null ? null : new HarmonyMethod(typeof(RouteDiagnostics), prefix),
                 postfix: postfix == null ? null : new HarmonyMethod(typeof(RouteDiagnostics), postfix));
-            logger.LogInfo($"Hook attached: {type.Name}.{original}");
+            traceLog?.LogInfo($"Hook attached: {type.Name}.{original}");
         }
         catch (Exception error)
         {
@@ -82,11 +93,13 @@ public sealed class RouteDiagnostics : BasePlugin
         {
             var map = Map.Instance;
             UpdateNavigator(__instance, map);
+            if (graphExport == null && traceLog == null) return;
             if (map == null || !map.IsVisible()) return;
 
             var origin = __instance.curNode;
             if (origin == null) return;
             graphExport?.TryCapture(__instance, origin, map);
+            if (traceLog == null) return;
 
             var target = __instance.targetNode;
             var selection = __instance.selectedNode;
@@ -151,7 +164,7 @@ public sealed class RouteDiagnostics : BasePlugin
         if (navigator == null) return;
         try
         {
-            ChartMarkerTargets.Select(__instance, __0, navigator, logger);
+            ChartMarkerTargets.Select(__instance, __0, navigator, logger, traceLog);
         }
         catch (Exception error)
         {

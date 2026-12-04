@@ -12,8 +12,8 @@ plugins='BepInEx/plugins'
 dux="$plugins/VagrusDux"
 assembly='VagrusRouteNavigator.Diagnostics.dll'
 
-if [[ ! -f "$game/Vagrus.exe" || ! -f "$game/$plugins/VagrusModFramework/VagrusModFramework.dll" ]]; then
-    printf 'Install Vagrus Mod Framework in the Windows build of Vagrus first (use Proton on Linux).\n' >&2
+if [[ ! -f "$game/Vagrus.exe" || ! -f "$game/BepInEx/core/BepInEx.Unity.IL2CPP.dll" ]]; then
+    printf 'Install BepInEx 6 for Unity IL2CPP in the Windows build of Vagrus first (use Proton on Linux).\n' >&2
     exit 1
 fi
 if [[ ! -f "$package/$dux/$assembly" ]]; then
@@ -27,6 +27,6 @@ fi
 
 if [[ "$package" != "$game" ]]; then
     mkdir -p -- "$game/$dux"
-    cp -- "$package/$dux/"{VagrusRouteNavigator.Diagnostics.dll,README.md,CHANGELOG.md,LICENSE} "$game/$dux/"
+    cp -- "$package/$dux/"{VagrusRouteNavigator.Diagnostics.dll,README.md,CHANGELOG.md,LICENSE,THIRD-PARTY-NOTICES.md} "$game/$dux/"
 fi
 printf 'Dux: %s\n' "$game/$dux/$assembly"
