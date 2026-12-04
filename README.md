@@ -27,7 +27,7 @@ WINEDLLOVERRIDES="winhttp=n,b" %command%
 ## Install
 
 1. Follow the [Vagrus Mod Framework installation instructions](https://www.nexusmods.com/vagrustherivenrealms/mods/4) and launch Vagrus once so BepInEx can generate the interop assemblies. If the framework already works in your game, keep that installation.
-2. Close Vagrus. If you tested an earlier build, move any `VagrusRouteNavigator.Diagnostics.dll` out of `BepInEx/plugins/`, including copies in `VagrusRouteNavigator.Diagnostics/` or `VagrusDux/`. The plugin ID stays the same, so the existing configuration carries over.
+2. Close Vagrus.
 3. Download `vagrus-dux-<version>.zip` from [Releases](https://github.com/buronix/vagrus-dux/releases) and extract it next to `Vagrus.exe`. The plugin is installed as `BepInEx/plugins/VagrusDux/VagrusDux.dll`.
 
 The Dux ZIP contains only Dux files. It leaves the framework, the BepInEx loader and other mods in place.
