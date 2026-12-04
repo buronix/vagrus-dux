@@ -14,6 +14,16 @@ Pick a settlement or a visible quest or event marker in the Chart, then return t
 
 Dux recalculates after movement, detours, camping or changes to available movement. For a marker with a search radius, it routes to the lowest-cost known entry inside the area. If the area has no usable entry, the previous destination stays selected. The colours describe the movement budget. Actual camp effects depend on the comitatus and its actions.
 
+## Gameplay screenshots
+
+| Route from Mirage towards Crystal | March after normal movement runs out |
+| --- | --- |
+| [![Known road segments from Mirage towards Crystal highlighted in green and yellow](https://raw.githubusercontent.com/buronix/vagrus-dux/main/assets/screenshots/mirage-to-crystal.png)](https://raw.githubusercontent.com/buronix/vagrus-dux/main/assets/screenshots/mirage-to-crystal.png) | [![Vagrus travel HUD showing zero normal movement and six march points, with yellow and violet route segments](https://raw.githubusercontent.com/buronix/vagrus-dux/main/assets/screenshots/march-only-overlay.png)](https://raw.githubusercontent.com/buronix/vagrus-dux/main/assets/screenshots/march-only-overlay.png) |
+
+| Quest area on the Chart | Travel map overlay |
+| --- | --- |
+| [![Blue quest area marker on the Chart near Ash and Sun Rock](https://raw.githubusercontent.com/buronix/vagrus-dux/main/assets/screenshots/chart-quest-area.png)](https://raw.githubusercontent.com/buronix/vagrus-dux/main/assets/screenshots/chart-quest-area.png) | [![Green, yellow and violet route segments on the travel map north of Mirage](https://raw.githubusercontent.com/buronix/vagrus-dux/main/assets/screenshots/travel-map-overlay.png)](https://raw.githubusercontent.com/buronix/vagrus-dux/main/assets/screenshots/travel-map-overlay.png) |
+
 ## Requirements
 
 - [Vagrus – The Riven Realms](https://store.steampowered.com/app/909660/Vagrus__The_Riven_Realms/) and [BepInEx 6 for Unity IL2CPP, Windows x64](https://docs.bepinex.dev/master/articles/user_guide/installation/unity_il2cpp.html). The development setup used BepInEx 6.0.0-be.785.

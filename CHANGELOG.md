@@ -1,13 +1,22 @@
 # Changelog
 
-## 0.5.1
+## 0.5.1 — First functional release
 
-- Disable travel, Chart, click, route-colour and camp diagnostics by default. Enable them locally through the BepInEx configuration.
-- Keep graph export as a separate opt-in.
-- Show **Vagrus Dux** in BepInEx while preserving the original plugin ID and settings.
-- Ship the plugin as `VagrusDux.dll`. The installers detect the old DLL to avoid duplicate loading.
-- List Vagrus Mod Framework as the separate installation requirement for the supported BepInEx 6 setup. Credit the framework and its upstream dependencies.
-- Build the ZIP from the current source, including the English documentation and notices.
+Vagrus Dux adds route planning to Vagrus - The Riven Realms. Pick a destination in the Chart, then return to the travel map to see how far your comitatus can travel today.
+
+### Features
+
+- Plan a lowest-cost route to a settlement or a visible quest or event marker using the game's road costs.
+- Route to the cheapest known entry into a quest or event search area. Keep the current destination if the area has no usable entry yet.
+- Highlight known roads within the day's movement budget. Green shows normal movement, yellow shows the first march tier, and violet shows the remaining march allowance.
+- Refresh the route as you move, take a detour, camp or change your available movement.
+- Keep diagnostic traces and graph export off by default.
+
+### Installation
+
+Install [Vagrus Mod Framework](https://www.nexusmods.com/vagrustherivenrealms/mods/4) first and launch Vagrus once. Close the game, then extract the Dux ZIP next to Vagrus.exe. The archive installs VagrusDux.dll under BepInEx/plugins/VagrusDux/ and contains only Dux files.
+
+See the [README](https://github.com/buronix/vagrus-dux#readme) for gameplay screenshots and installation details.
 
 ## 0.5.0
 

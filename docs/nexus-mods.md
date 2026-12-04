@@ -10,6 +10,13 @@
 - Dux refreshes the route as you move, take a detour, camp or change your available movement.
 - For a marker with a search radius, Dux chooses the cheapest known entry into the area. Your previous destination stays selected if the area has no usable entry yet.
 
+## Gameplay screenshots
+
+- [Route from Mirage towards Crystal](https://raw.githubusercontent.com/buronix/vagrus-dux/main/assets/screenshots/mirage-to-crystal.png) showing normal movement and the first march tier.
+- [Quest area on the Chart](https://raw.githubusercontent.com/buronix/vagrus-dux/main/assets/screenshots/chart-quest-area.png) showing the blue search radius.
+- [Travel map overlay](https://raw.githubusercontent.com/buronix/vagrus-dux/main/assets/screenshots/travel-map-overlay.png) showing all three movement colours.
+- [March after normal movement runs out](https://raw.githubusercontent.com/buronix/vagrus-dux/main/assets/screenshots/march-only-overlay.png) showing the remaining march points and the highlighted road.
+
 ## Requirements and installation
 
 1. Install [Vagrus Mod Framework by Krugmods](https://www.nexusmods.com/vagrustherivenrealms/mods/4) following its instructions. It supplies the BepInEx 6 Unity IL2CPP setup used by Dux. If you already use it, keep that installation.
