@@ -14,7 +14,7 @@ Pick a settlement, quest or event marker in the Chart. Vagrus Dux plans the lowe
 - Dux uses the game's road costs to find the lowest-cost route. It highlights known road segments within your current movement budget.
 - **Green** is normal movement. **Yellow** uses up to half of your effective maximum march allowance, rounded up. **Violet** uses the rest of the available march allowance.
 - Dux keeps the route highlight steady during travel and refreshes it when the caravan stops, camps or changes its available movement.
-- For a marker with a search radius, Dux chooses the cheapest known entry into the area. Your previous destination stays selected if the area has no usable entry yet.
+- For a marker with a search radius, Dux chooses the cheapest known entry into the area. When the area has no known entry, Dux plans towards the visible marker's anchor if available.
 
 ## Gameplay screenshots
 

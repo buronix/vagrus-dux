@@ -14,7 +14,7 @@ Pick a settlement or a visible quest or event marker in the Chart, then return t
 | Yellow | Up to half of the effective maximum march allowance, rounded up |
 | Violet | The rest of the available march allowance |
 
-Dux holds the route highlight steady while the caravan is moving and recalculates when it stops. Camping and other changes to available movement also trigger recalculation. For a marker with a search radius, it routes to the lowest-cost known entry inside the area. If the area has no usable entry, the previous destination stays selected. The colours describe the movement budget. Actual camp effects depend on the comitatus and its actions.
+Dux holds the route highlight steady while the caravan is moving and recalculates when it stops. Camping and other changes to available movement also trigger recalculation. For a marker with a search radius, it routes to the lowest-cost known entry inside the area. When the area has no known entry, Dux plans towards the visible marker's anchor if available. The colours describe the movement budget. Actual camp effects depend on the comitatus and its actions.
 
 ## Gameplay screenshots
 

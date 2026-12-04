@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.3 - Prerelease
+
+- Plan routes towards visible quest and event markers when their search areas contain no discovered entry, using the marker's anchor.
+- Report the first skipped road in the overlay diagnostics, including roads beyond the movement budget and undiscovered roads.
+
 ## 0.5.2 — Prerelease
 
 - Keep route colours stable while the caravan is moving and recalculate after it stops.

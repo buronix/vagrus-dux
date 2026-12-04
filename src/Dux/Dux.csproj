@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>VagrusDux</AssemblyName>
-    <Version>0.5.2</Version>
+    <Version>0.5.3</Version>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <VagrusGameDir Condition="'$(VagrusGameDir)' == ''">$(VAGRUS_GAME_DIR)</VagrusGameDir>
     <RepoRoot>$(MSBuildProjectDirectory)/../..</RepoRoot>

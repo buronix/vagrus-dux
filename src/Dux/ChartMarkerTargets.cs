@@ -80,8 +80,19 @@ internal static class ChartMarkerTargets
 
         traceLog?.LogInfo($"NAV_MARKER area title={title} type={marker.GetMarkerType()} range={markerRadius} " +
             $"circle={circle != null} projection={projectedRoadNodes} visibleCandidates={candidateNodeUids.Count}");
-        if (candidateNodeUids.Count != 0) navigator.SelectArea(title, candidateNodeUids);
-        else traceLog?.LogInfo($"NAV_MARKER unavailable title={title} reason=no-known-area-entry");
+        if (candidateNodeUids.Count != 0)
+        {
+            navigator.SelectArea(title, candidateNodeUids);
+        }
+        else if (circle != null && markerNode != null && !string.IsNullOrEmpty(markerNode.GetUID()))
+        {
+            // A visible area can be planned towards before its enclosing roads have been discovered.
+            // Use the Chart marker's anchor and leave road discovery to the travel overlay.
+            traceLog?.LogInfo($"NAV_MARKER anchor title={title} node={markerNode.GetUID()} seen={markerNode.IsSeen()} " +
+                "reason=no-known-area-entry");
+            navigator.Select(markerNode, title);
+        }
+        else traceLog?.LogInfo($"NAV_MARKER unavailable title={title} reason=no-area-entry-or-anchor");
     }
 
     private static bool AddRoadNodes(ChartUI chart, RectTransform circle, Rect rect,

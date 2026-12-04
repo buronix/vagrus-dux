@@ -186,6 +186,7 @@ internal sealed class RouteNavigator
         var drawableLineUids = new HashSet<string>(StringComparer.Ordinal);
         var movementLimits = RouteSearch.Budgets(movement.Move, movement.March, movement.MarchMax);
         var drawnSegments = traceLog == null ? null : new StringBuilder();
+        string firstSkipped = route == null ? "no-route" : null;
         int cumulativeCost = 0;
         if (route != null)
         {
@@ -193,11 +194,28 @@ internal sealed class RouteNavigator
             {
                 // Every step counts toward the day's budget, even when its road cannot be drawn yet.
                 cumulativeCost += edge.Cost;
-                if (cumulativeCost > movementLimits.Total) break;
-                if (!liveLinesByUid.TryGetValue(edge.Uid, out var line) || line == null ||
-                    !line.IsSeen() || !line.IsVisible()) continue;
+                if (cumulativeCost > movementLimits.Total)
+                {
+                    if (drawnSegments != null) firstSkipped ??= $"budget:{edge.Uid}:{cumulativeCost}";
+                    break;
+                }
+                if (!liveLinesByUid.TryGetValue(edge.Uid, out var line) || line == null)
+                {
+                    if (drawnSegments != null) firstSkipped ??= $"missing-line:{edge.Uid}";
+                    continue;
+                }
+                bool seen = line.IsSeen();
+                if (!seen || !line.IsVisible())
+                {
+                    if (drawnSegments != null) firstSkipped ??= $"{(seen ? "hidden" : "unseen")}:{edge.Uid}";
+                    continue;
+                }
                 var native = line.Renderer;
-                if (native == null || native.sprite == null || !native.enabled || !native.gameObject.activeInHierarchy) continue;
+                if (native == null || native.sprite == null || !native.enabled || !native.gameObject.activeInHierarchy)
+                {
+                    if (drawnSegments != null) firstSkipped ??= $"renderer:{edge.Uid}";
+                    continue;
+                }
                 drawableLineUids.Add(edge.Uid);
                 if (!overlayByLineUid.TryGetValue(edge.Uid, out var layer) || layer == null)
                 {
@@ -243,7 +261,8 @@ internal sealed class RouteNavigator
         if (drawnSegments != null)
         {
             string snapshot = $"destination={destinationName} origin={lastOriginUid} lines={drawableLineUids.Count} " +
-                $"budgets={movementLimits.Normal}/{movementLimits.Moderate}/{movementLimits.Total} segments={drawnSegments}";
+                $"budgets={movementLimits.Normal}/{movementLimits.Moderate}/{movementLimits.Total} " +
+                $"firstSkipped={firstSkipped ?? "-"} segments={drawnSegments}";
             if (snapshot != lastOverlaySnapshot)
             {
                 lastOverlaySnapshot = snapshot;
