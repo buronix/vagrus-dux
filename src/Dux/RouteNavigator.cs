@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using BepInEx.Logging;
 using UnityEngine;
 
-/// <summary>Tracks the selected destination, computes routes from the current map and owns the overlay sprites.</summary>
+/**
+    <summary>Tracks the selected destination, computes routes from the current map and owns the overlay sprites.</summary>
+*/
 internal sealed class RouteNavigator
 {
     private static readonly Color Green = new Color32(53, 219, 120, 255);
@@ -27,9 +29,11 @@ internal sealed class RouteNavigator
         this.traceLog = traceLog;
     }
 
-    /// <summary>Selects a single destination and schedules recalculation.</summary>
-    /// <param name="node">Game node representing the destination.</param>
-    /// <param name="title">Optional label for diagnostics. Defaults to the node's display name.</param>
+    /**
+        <summary>Selects a single destination and schedules recalculation.</summary>
+        <param name="node">Game node representing the destination.</param>
+        <param name="title">Optional label for diagnostics. Defaults to the node's display name.</param>
+    */
     public void Select(Node node, string title = null)
     {
         if (node == null) return;
@@ -45,9 +49,11 @@ internal sealed class RouteNavigator
         traceLog?.LogInfo($"NAV_DESTINATION {destinationName} ({uid})");
     }
 
-    /// <summary>Selects an area whose reachable entry will be chosen by movement cost.</summary>
-    /// <param name="title">Chart marker title used in diagnostics.</param>
-    /// <param name="candidateNodeUids">Known node UIDs that can satisfy the destination.</param>
+    /**
+        <summary>Selects an area whose reachable entry will be chosen by movement cost.</summary>
+        <param name="title">Chart marker title used in diagnostics.</param>
+        <param name="candidateNodeUids">Known node UIDs that can satisfy the destination.</param>
+    */
     public void SelectArea(string title, HashSet<string> candidateNodeUids)
     {
         // Keep a valid selection when the newly selected area has no usable entry.
@@ -61,12 +67,16 @@ internal sealed class RouteNavigator
         traceLog?.LogInfo($"NAV_DESTINATION_AREA {title} candidates={candidateNodeUids.Count}");
     }
 
-    /// <summary>Marks the route for recalculation on the next eligible update.</summary>
+    /**
+        <summary>Marks the route for recalculation on the next eligible update.</summary>
+    */
     public void Invalidate() => routeNeedsRebuild = true;
 
-    /// <summary>Updates the active route when needed and draws its eligible segments on the travel map.</summary>
-    /// <param name="caravan">Current caravan, which supplies the origin and movement budget.</param>
-    /// <param name="map">Current game map, or null when the travel map is unavailable.</param>
+    /**
+        <summary>Updates the active route when needed and draws its eligible segments on the travel map.</summary>
+        <param name="caravan">Current caravan, which supplies the origin and movement budget.</param>
+        <param name="map">Current game map, or null when the travel map is unavailable.</param>
+    */
     public void Update(Caravan caravan, Map map)
     {
         // A map replacement can invalidate the saved node IDs and native line references.

@@ -3,15 +3,19 @@ using System.Collections.Generic;
 using BepInEx.Logging;
 using UnityEngine;
 
-/// <summary>Turns a visible Chart marker into a point destination or a set of known area entries.</summary>
+/**
+    <summary>Turns a visible Chart marker into a point destination or a set of known area entries.</summary>
+*/
 internal static class ChartMarkerTargets
 {
-    /// <summary>Applies a visible marker selection when it provides a usable destination.</summary>
-    /// <param name="chart">Chart containing the marker and visible points of interest.</param>
-    /// <param name="marker">Point or search area selected by the player.</param>
-    /// <param name="navigator">Navigator that receives the resolved destination.</param>
-    /// <param name="log">Logger for projection failures.</param>
-    /// <param name="traceLog">Optional logger for marker selection details.</param>
+    /**
+        <summary>Applies a visible marker selection when it provides a usable destination.</summary>
+        <param name="chart">Chart containing the marker and visible points of interest.</param>
+        <param name="marker">Point or search area selected by the player.</param>
+        <param name="navigator">Navigator that receives the resolved destination.</param>
+        <param name="log">Logger for projection failures.</param>
+        <param name="traceLog">Optional logger for marker selection details.</param>
+    */
     public static void Select(ChartUI chart, POIAreaMarker marker, RouteNavigator navigator,
         ManualLogSource log, ManualLogSource traceLog)
     {

@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 
-/// <summary>A directed search step that retains the UID of the original game road.</summary>
+/**
+    <summary>A directed search step that retains the UID of the original game road.</summary>
+*/
 internal sealed class RouteEdge
 {
     public string Uid { get; }
@@ -18,28 +20,34 @@ internal sealed class RouteEdge
     }
 }
 
-/// <summary>Route search and movement-budget calculations independent of Unity and the game.</summary>
+/**
+    <summary>Route search and movement-budget calculations independent of Unity and the game.</summary>
+*/
 internal static class RouteSearch
 {
-    /// <summary>Finds the lowest-cost route to a single destination.</summary>
-    /// <param name="edges">Game roads with non-negative movement costs.</param>
-    /// <param name="origin">UID of the starting node.</param>
-    /// <param name="destination">UID of the target node.</param>
-    /// <returns>Steps in travel order, an empty list if already at the destination, or null if unreachable.</returns>
+    /**
+        <summary>Finds the lowest-cost route to a single destination.</summary>
+        <param name="edges">Game roads with non-negative movement costs.</param>
+        <param name="origin">UID of the starting node.</param>
+        <param name="destination">UID of the target node.</param>
+        <returns>Steps in travel order, an empty list if already at the destination, or null if unreachable.</returns>
+    */
     public static List<RouteEdge> Find(IEnumerable<RouteEdge> edges, string origin, string destination)
     {
         return FindNearest(edges, origin, new HashSet<string>(StringComparer.Ordinal) { destination }, out _);
     }
 
-    /// <summary>
-    /// Finds the lowest-cost path to any candidate using Dijkstra's algorithm. Road costs must be non-negative.
-    /// </summary>
-    /// <param name="edges">Game roads. Each road can be traversed in either direction at the same cost.</param>
-    /// <param name="origin">UID of the starting node.</param>
-    /// <param name="destinations">UIDs that can satisfy the selected destination.</param>
-    /// <param name="reached">UID of the candidate reached, or null if none is reachable.</param>
-    /// <returns>An ordered list of steps, an empty list if the origin is a candidate, or null if none is reachable.</returns>
-    /// <exception cref="OverflowException">The accumulated movement cost exceeds the range of an integer.</exception>
+    /**
+        <summary>
+        Finds the lowest-cost path to any candidate using Dijkstra's algorithm. Road costs must be non-negative.
+        </summary>
+        <param name="edges">Game roads. Each road can be traversed in either direction at the same cost.</param>
+        <param name="origin">UID of the starting node.</param>
+        <param name="destinations">UIDs that can satisfy the selected destination.</param>
+        <param name="reached">UID of the candidate reached, or null if none is reachable.</param>
+        <returns>An ordered list of steps, an empty list if the origin is a candidate, or null if none is reachable.</returns>
+        <exception cref="OverflowException">The accumulated movement cost exceeds the range of an integer.</exception>
+    */
     public static List<RouteEdge> FindNearest(IEnumerable<RouteEdge> edges, string origin,
         HashSet<string> destinations, out string reached)
     {
@@ -89,11 +97,13 @@ internal static class RouteSearch
         return null;
     }
 
-    /// <summary>Returns the cumulative cost limits for green, yellow and violet route segments.</summary>
-    /// <param name="normal">Normal movement points still available today.</param>
-    /// <param name="marchRemaining">March points still available today.</param>
-    /// <param name="marchMax">Effective maximum march points for the day.</param>
-    /// <returns>The limits for normal movement, the first march tier and the full remaining budget.</returns>
+    /**
+        <summary>Returns the cumulative cost limits for green, yellow and violet route segments.</summary>
+        <param name="normal">Normal movement points still available today.</param>
+        <param name="marchRemaining">March points still available today.</param>
+        <param name="marchMax">Effective maximum march points for the day.</param>
+        <returns>The limits for normal movement, the first march tier and the full remaining budget.</returns>
+    */
     public static (int Normal, int Moderate, int Total) Budgets(int normal, int marchRemaining, int marchMax)
     {
         // March already spent today counts against the first tier, which rounds half the maximum up.

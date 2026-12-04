@@ -7,7 +7,9 @@ using BepInEx.Logging;
 using BepInEx.Unity.IL2CPP;
 using HarmonyLib;
 
-/// <summary>Registers the game's navigation hooks and the optional diagnostic hooks.</summary>
+/**
+    <summary>Registers the game's navigation hooks and the optional diagnostic hooks.</summary>
+*/
 [BepInPlugin(PluginId, "Vagrus Dux", "0.5.1")]
 public sealed class RouteDiagnostics : BasePlugin
 {
