@@ -5,7 +5,8 @@ if (Get-Process -Name Vagrus -ErrorAction SilentlyContinue) { throw 'Close Vagru
 $game = (Resolve-Path -LiteralPath $GamePath).Path
 $plugins = 'BepInEx/plugins'
 $dux = "$plugins/VagrusDux"
-$assembly = 'VagrusRouteNavigator.Diagnostics.dll'
+$assembly = 'VagrusDux.dll'
+$legacyAssembly = 'VagrusRouteNavigator.Diagnostics.dll'
 if (!(Test-Path -LiteralPath (Join-Path $game 'Vagrus.exe') -PathType Leaf) -or
     !(Test-Path -LiteralPath (Join-Path $game 'BepInEx/core/BepInEx.Unity.IL2CPP.dll') -PathType Leaf)) {
     throw 'Install BepInEx 6 for Unity IL2CPP in the Windows build of Vagrus first.'
@@ -14,8 +15,10 @@ $source = Join-Path $PSScriptRoot $dux
 if (!(Test-Path -LiteralPath (Join-Path $source $assembly) -PathType Leaf)) {
     throw 'Run this script from the extracted Dux release.'
 }
-if (Test-Path -LiteralPath (Join-Path $game "$plugins/VagrusRouteNavigator.Diagnostics/$assembly") -PathType Leaf) {
-    throw 'Move the old Route Navigator Diagnostics folder out of BepInEx/plugins before installing Dux.'
+foreach ($folder in @("$plugins/VagrusRouteNavigator.Diagnostics", $dux)) {
+    if (Test-Path -LiteralPath (Join-Path $game "$folder/$legacyAssembly") -PathType Leaf) {
+        throw "Move $folder/$legacyAssembly out of BepInEx/plugins before installing Dux."
+    }
 }
 
 $target = Join-Path $game $dux

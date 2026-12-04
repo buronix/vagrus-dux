@@ -1,12 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
-    <AssemblyName>VagrusRouteNavigator.Diagnostics</AssemblyName>
+    <AssemblyName>VagrusDux</AssemblyName>
     <Version>0.5.1</Version>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <VagrusGameDir Condition="'$(VagrusGameDir)' == ''">$(VAGRUS_GAME_DIR)</VagrusGameDir>
     <RepoRoot>$(MSBuildProjectDirectory)/../..</RepoRoot>
-    <PackageStage>$(MSBuildProjectDirectory)/obj/dux-package</PackageStage>
+    <PackageStage>$(MSBuildProjectDirectory)/obj/dux-package/$(AssemblyName)</PackageStage>
     <PackageDir>$(RepoRoot)/dist</PackageDir>
     <PackagePath>$(PackageDir)/vagrus-dux-$(Version).zip</PackagePath>
   </PropertyGroup>

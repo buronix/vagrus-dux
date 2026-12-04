@@ -10,10 +10,10 @@ The release ZIP contains Dux files only.
 | [Il2CppInterop](https://github.com/BepInEx/Il2CppInterop) | Connects the plugin to the game's IL2CPP objects. BepInEx generates the game and Unity interop assemblies locally. | [LGPL-3.0](https://github.com/BepInEx/Il2CppInterop/blob/master/LICENSE) |
 
 [Vagrus Mod Framework](https://www.nexusmods.com/vagrustherivenrealms/mods/4)
-by **Krugmods** supplied the BepInEx setup used during development. Dux calls
-BepInEx, HarmonyX and the game's C# interop directly. Dux requires neither VMF
-nor its Lua API, and distributes none of its files. The Nexus listing requires
-permission to redistribute VMF.
+by **Krugmods** supplies the BepInEx setup for the supported installation.
+Dux calls BepInEx, HarmonyX and the game's C# interop directly. The Lua API is
+unused. Install the framework from its own page. Its author requires permission
+for redistribution, and the Dux ZIP contains no framework files.
 
 [The community map by thept01](https://github.com/thept01/vagrus-interactive-map)
 was used as a reference. Dux reads route data from the running game.

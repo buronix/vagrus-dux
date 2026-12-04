@@ -1,0 +1,28 @@
+# Vagrus Dux
+
+*Dux viae*, guide of the road. Pick a destination in the Chart and see which roads your comitatus can travel today.
+
+## What it does
+
+- Select a settlement or a visible quest or event marker in the **Chart**, then return to the travel map.
+- Dux uses the game's road costs to find the lowest-cost route. It highlights known road segments within your current movement budget.
+- **Green** is normal movement. **Yellow** uses up to half of your effective maximum march allowance, rounded up. **Violet** uses the rest of the available march allowance.
+- Dux refreshes the route as you move, take a detour, camp or change your available movement.
+- For a marker with a search radius, Dux chooses the cheapest known entry into the area. Your previous destination stays selected if the area has no usable entry yet.
+
+## Requirements and installation
+
+1. Install [Vagrus Mod Framework by Krugmods](https://www.nexusmods.com/vagrustherivenrealms/mods/4) following its instructions. It supplies the BepInEx 6 Unity IL2CPP setup used by Dux. If you already use it, keep that installation.
+2. Launch Vagrus once with the framework installed, then close the game. If you tested an earlier build, move any `VagrusRouteNavigator.Diagnostics.dll` out of `BepInEx/plugins/`.
+3. Extract the Dux ZIP into the folder containing `Vagrus.exe`. The plugin is installed as `BepInEx/plugins/VagrusDux/VagrusDux.dll`.
+4. Open the Chart, select a destination and return to the travel map.
+
+The ZIP contains Dux files only. The framework is a separate download, so installing Dux leaves its files and other mods in place. To uninstall Dux, close the game and remove `BepInEx/plugins/VagrusDux/`.
+
+On **Linux or Steam Deck**, use the Windows build of Vagrus through Proton. Follow the framework's Proton instructions, including the Steam launch option `WINEDLLOVERRIDES="winhttp=n,b" %command%`. Dux was tested in-game on Windows. The Proton setup has yet to be verified in-game with Dux.
+
+## Credits and license
+
+Thanks to **Krugmods** for [Vagrus Mod Framework](https://www.nexusmods.com/vagrustherivenrealms/mods/4), the [BepInEx](https://github.com/BepInEx/BepInEx), [HarmonyX](https://github.com/BepInEx/HarmonyX) and [Il2CppInterop](https://github.com/BepInEx/Il2CppInterop) contributors, and **thept01** for the [Vagrus Interactive Map](https://github.com/thept01/vagrus-interactive-map).
+
+Dux is released under the [GNU General Public License, version 3](https://github.com/buronix/vagrus-dux/blob/main/LICENSE). See the [third-party notices](https://github.com/buronix/vagrus-dux/blob/main/THIRD-PARTY-NOTICES.md) for dependency licenses and the [GitHub repository](https://github.com/buronix/vagrus-dux) for the project. The promotional artwork is AI-generated, and the mod and listing text were created with AI assistance.

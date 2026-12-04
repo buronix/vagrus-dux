@@ -5,7 +5,8 @@
 - Disable travel, Chart, click, route-colour and camp diagnostics by default. Enable them locally through the BepInEx configuration.
 - Keep graph export as a separate opt-in.
 - Show **Vagrus Dux** in BepInEx while preserving the original plugin ID and settings.
-- Require BepInEx 6 for Unity IL2CPP directly. Document third-party licenses and credit Vagrus Mod Framework as an optional setup.
+- Ship the plugin as `VagrusDux.dll`. The installers detect the old DLL to avoid duplicate loading.
+- List Vagrus Mod Framework as the separate installation requirement for the supported BepInEx 6 setup. Credit the framework and its upstream dependencies.
 - Build the ZIP from the current source, including the English documentation and notices.
 
 ## 0.5.0
