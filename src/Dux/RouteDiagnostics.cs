@@ -10,7 +10,7 @@ using HarmonyLib;
 /**
     <summary>Registers the game's navigation hooks and the optional diagnostic hooks.</summary>
 */
-[BepInPlugin(PluginId, "Vagrus Dux", "0.5.1")]
+[BepInPlugin(PluginId, "Vagrus Dux", "0.5.2")]
 public sealed class RouteDiagnostics : BasePlugin
 {
     // BepInEx uses the plugin ID as the configuration key. Keep it stable across releases.
@@ -114,6 +114,7 @@ public sealed class RouteDiagnostics : BasePlugin
             var marchRange = map.nodesInMarchMovementRange;
             var planningRange = map.nodesInPlanningRange;
             var snapshot = $"origin={Describe(origin)} target={Describe(target)} selected={Describe(selectedNode)} " +
+                $"moving={__instance.IsMoving()} " +
                 $"move={__instance.GetMove()} maxMove={__instance.GetMaxMove()} " +
                 $"march={__instance.GetMarch()} maxMarch={__instance.GetMaxMarch()} " +
                 $"actMarchBase={__instance.GetActMarchBase()} maxMarchBase={__instance.GetMaxMarchBase()} " +

@@ -14,7 +14,7 @@ Pick a settlement or a visible quest or event marker in the Chart, then return t
 | Yellow | Up to half of the effective maximum march allowance, rounded up |
 | Violet | The rest of the available march allowance |
 
-Dux recalculates after movement, detours, camping or changes to available movement. For a marker with a search radius, it routes to the lowest-cost known entry inside the area. If the area has no usable entry, the previous destination stays selected. The colours describe the movement budget. Actual camp effects depend on the comitatus and its actions.
+Dux holds the route highlight steady while the caravan is moving and recalculates when it stops. Camping and other changes to available movement also trigger recalculation. For a marker with a search radius, it routes to the lowest-cost known entry inside the area. If the area has no usable entry, the previous destination stays selected. The colours describe the movement budget. Actual camp effects depend on the comitatus and its actions.
 
 ## Gameplay screenshots
 
@@ -82,7 +82,7 @@ Enabled = true
 TraceCamp = true
 ```
 
-With diagnostics enabled, set `TraceCamp = false` for route logs only. Set `Enabled = false` to return to the default. The separate `[Graph]` setting `ExportOnLoad` defaults to `false`. Set it to `true` only when you want a local graph snapshot under `BepInEx/config/VagrusRouteNavigator.Diagnostics/`.
+With diagnostics enabled, set `TraceCamp = false` for route logs only. `NAV_OVERLAY_MOTION` records movement transitions. `NAV_OVERLAY` records the cost, cumulative cost and colour of each highlighted segment. Set `Enabled = false` to return to the default. The separate `[Graph]` setting `ExportOnLoad` defaults to `false`. Set it to `true` only when you want a local graph snapshot under `BepInEx/config/VagrusRouteNavigator.Diagnostics/`.
 
 ## Source and credits
 

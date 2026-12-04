@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using BepInEx.Logging;
 using UnityEngine;
 
@@ -22,7 +23,8 @@ internal sealed class RouteNavigator
     private List<RouteEdge> route;
     private bool routeNeedsRebuild;
     private IntPtr mapPointer;
-    private int lastDrawCount = -1;
+    private bool wasMoving;
+    private string lastOverlaySnapshot;
 
     public RouteNavigator(ManualLogSource traceLog)
     {
@@ -93,6 +95,17 @@ internal sealed class RouteNavigator
             return;
         }
 
+        // The game can charge a road before curNode advances to the end of that road.
+        // Keep the last overlay until the native movement action finishes.
+        bool moving = caravan.IsMoving();
+        if (moving != wasMoving)
+        {
+            wasMoving = moving;
+            traceLog?.LogInfo($"NAV_OVERLAY_MOTION moving={moving} origin={caravan.curNode?.GetUID()} " +
+                $"move={caravan.GetMove()} march={caravan.GetMarch()}/{caravan.GetMaxMarch()}");
+        }
+        if (moving) return;
+
         // The native movement range becomes available once the travel map is initialized.
         var origin = caravan.curNode;
         if (origin == null || map.nodesInMovementRange == null || map.nodesInMovementRange.Count == 0) return;
@@ -153,7 +166,6 @@ internal sealed class RouteNavigator
         route = areaCandidateUids == null
             ? RouteSearch.Find(edges, originUid, destinationUid)
             : RouteSearch.FindNearest(edges, originUid, areaCandidateUids, out areaEntryUid);
-        lastDrawCount = -1;
         if (traceLog == null) return true;
         if (route == null)
         {
@@ -173,6 +185,7 @@ internal sealed class RouteNavigator
     {
         var drawableLineUids = new HashSet<string>(StringComparer.Ordinal);
         var movementLimits = RouteSearch.Budgets(movement.Move, movement.March, movement.MarchMax);
+        var drawnSegments = traceLog == null ? null : new StringBuilder();
         int cumulativeCost = 0;
         if (route != null)
         {
@@ -213,8 +226,10 @@ internal sealed class RouteNavigator
                 layer.transform.localScale = size.x >= size.y
                     ? new Vector3(1f, 1.65f, 1f)
                     : new Vector3(1.65f, 1f, 1f);
-                layer.color = cumulativeCost <= movementLimits.Normal ? Green :
-                    cumulativeCost <= movementLimits.Moderate ? Gold : Violet;
+                var (tint, color) = cumulativeCost <= movementLimits.Normal ? (Green, "green") :
+                    cumulativeCost <= movementLimits.Moderate ? (Gold, "yellow") : (Violet, "violet");
+                layer.color = tint;
+                drawnSegments?.Append($" {edge.Uid}:{edge.Cost}:{cumulativeCost}:{color}");
             }
         }
         var expiredLineUids = new List<string>();
@@ -225,11 +240,15 @@ internal sealed class RouteNavigator
             expiredLineUids.Add(entry.Key);
         }
         foreach (var uid in expiredLineUids) overlayByLineUid.Remove(uid);
-        if (traceLog != null && drawableLineUids.Count != lastDrawCount)
+        if (drawnSegments != null)
         {
-            lastDrawCount = drawableLineUids.Count;
-            traceLog.LogInfo($"NAV_OVERLAY destination={destinationName} lines={drawableLineUids.Count} " +
-                $"budgets={movementLimits.Normal}/{movementLimits.Moderate}/{movementLimits.Total}");
+            string snapshot = $"destination={destinationName} origin={lastOriginUid} lines={drawableLineUids.Count} " +
+                $"budgets={movementLimits.Normal}/{movementLimits.Moderate}/{movementLimits.Total} segments={drawnSegments}";
+            if (snapshot != lastOverlaySnapshot)
+            {
+                lastOverlaySnapshot = snapshot;
+                traceLog.LogInfo($"NAV_OVERLAY {snapshot}");
+            }
         }
     }
 
@@ -241,6 +260,7 @@ internal sealed class RouteNavigator
         destinationName = null;
         lastOriginUid = null;
         route = null;
+        wasMoving = false;
         liveLinesByUid.Clear();
         mapPointer = IntPtr.Zero;
     }
@@ -252,5 +272,6 @@ internal sealed class RouteNavigator
             if (layer != null) UnityEngine.Object.Destroy(layer.gameObject);
         }
         overlayByLineUid.Clear();
+        lastOverlaySnapshot = null;
     }
 }

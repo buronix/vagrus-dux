@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.2 — Prerelease
+
+- Keep route colours stable while the caravan is moving and recalculate after it stops.
+- Log movement transitions and per-segment costs and colours when navigation diagnostics are enabled.
+
 ## 0.5.1 — First functional release
 
 Vagrus Dux adds route planning to Vagrus - The Riven Realms. Pick a destination in the Chart, then return to the travel map to see how far your comitatus can travel today.
