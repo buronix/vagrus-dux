@@ -30,6 +30,7 @@ done
 
 if [[ "$package" != "$game" ]]; then
     mkdir -p -- "$game/$dux"
-    cp -- "$package/$dux/$assembly" "$package/$dux/"{README.md,CHANGELOG.md,LICENSE,THIRD-PARTY-NOTICES.md} "$game/$dux/"
+    cp -- "$package/$dux/$assembly" "$package/$dux/"{README.md,CHANGELOG.md,LICENSE,THIRD-PARTY-NOTICES.md,SOURCE.txt} "$game/$dux/"
+    cp -R -- "$package/$dux/src" "$game/$dux/"
 fi
 printf 'Dux: %s\n' "$game/$dux/$assembly"

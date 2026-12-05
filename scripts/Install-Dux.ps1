@@ -24,8 +24,9 @@ foreach ($folder in @("$plugins/VagrusRouteNavigator.Diagnostics", $dux)) {
 $target = Join-Path $game $dux
 if ($game -ne $PSScriptRoot) {
     New-Item -ItemType Directory -Path $target -Force | Out-Null
-    foreach ($file in @($assembly, 'README.md', 'CHANGELOG.md', 'LICENSE', 'THIRD-PARTY-NOTICES.md')) {
+    foreach ($file in @($assembly, 'README.md', 'CHANGELOG.md', 'LICENSE', 'THIRD-PARTY-NOTICES.md', 'SOURCE.txt')) {
         Copy-Item -LiteralPath (Join-Path $source $file) -Destination (Join-Path $target $file) -Force
     }
+    Copy-Item -LiteralPath (Join-Path $source 'src') -Destination $target -Recurse -Force
 }
 Write-Output (Join-Path $target $assembly)

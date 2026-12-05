@@ -68,7 +68,19 @@ Install the [.NET SDK 6.0.428 for Windows or Linux](https://dotnet.microsoft.com
 bash scripts/build.sh "$HOME/.local/share/Steam/steamapps/common/Vagrus - The Riven Realms"
 ```
 
-Both commands build the plugin from source and run the same MSBuild packaging target. The ZIP in `dist/` contains the Dux DLL, installers, documentation and license notices.
+Run either command from the repository root or from `BepInEx/plugins/VagrusDux/src/` in an extracted release. Both commands build the plugin and create a ZIP in `dist/`. The source bundle includes the project, C# files, build scripts and pinned SDK version. Game and BepInEx assemblies are resolved from your local installation.
+
+## Verify a release
+
+`BepInEx/plugins/VagrusDux/SOURCE.txt` links to the version tag and records the commit for published builds. Open that tag to compare the bundled source. The release notes list SHA-256 checksums for the ZIP and its embedded `VagrusDux.dll`.
+
+```powershell
+Get-FileHash -Algorithm SHA256 .\vagrus-dux-0.5.4.zip
+```
+
+```bash
+sha256sum vagrus-dux-0.5.4.zip
+```
 
 ## Local diagnostics
 
@@ -94,4 +106,4 @@ With diagnostics enabled, set `TraceCamp = false` for route logs only. `NAV_OVER
 
 Thanks to **Krugmods** for [Vagrus Mod Framework](https://www.nexusmods.com/vagrustherivenrealms/mods/4), the BepInEx, HarmonyX and Il2CppInterop contributors, and **thept01** for the [community map](https://github.com/thept01/vagrus-interactive-map).
 
-See [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for licenses and credits. The [Nexus Mods listing text](docs/nexus-mods.md) and its [thumbnail](assets/dux-nexus-thumbnail.png) are available in this repository.
+See [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for licenses and credits. The [Nexus Mods listing text](https://github.com/buronix/vagrus-dux/blob/main/docs/nexus-mods.md) and its [thumbnail](https://github.com/buronix/vagrus-dux/blob/main/assets/dux-nexus-thumbnail.png) are available in this repository.

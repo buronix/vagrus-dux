@@ -32,6 +32,8 @@ Pick a settlement, quest or event marker in the Chart. Vagrus Dux plans the lowe
 
 The ZIP contains Dux files only. The framework is a separate download, so installing Dux leaves its files and other mods in place. To uninstall Dux, close the game and remove `BepInEx/plugins/VagrusDux/`.
 
+The package includes the C# source and build instructions under `BepInEx/plugins/VagrusDux/src/`. Open `SOURCE.txt` alongside the DLL for the source tag and commit, and use the [GitHub release notes](https://github.com/buronix/vagrus-dux/releases) to verify the ZIP and DLL SHA-256 checksums.
+
 On **Linux or Steam Deck**, use the Windows build of Vagrus through Proton. Follow the framework's Proton instructions, including the Steam launch option `WINEDLLOVERRIDES="winhttp=n,b" %command%`. Dux was tested in-game on Windows. The Proton setup has yet to be verified in-game with Dux.
 
 ## Credits and license

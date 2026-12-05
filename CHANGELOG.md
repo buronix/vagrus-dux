@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.4 - Prerelease
+
+- Bundle the Dux source, build scripts, SDK version and license notices alongside the plugin.
+- Link the release tag and build commit from the package. Publish SHA-256 checksums for the ZIP and its DLL with the release.
+
 ## 0.5.3 - Prerelease
 
 - Plan routes towards visible quest and event markers when their search areas contain no discovered entry, using the marker's anchor.
