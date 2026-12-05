@@ -74,6 +74,10 @@ Run either command from the repository root or from `BepInEx/plugins/VagrusDux/s
 
 `BepInEx/plugins/VagrusDux/SOURCE.txt` links to the version tag and records the commit for published builds. Open that tag to compare the bundled source. The release notes list SHA-256 checksums for the ZIP and its embedded `VagrusDux.dll`.
 
+| Release | VirusTotal report for the release ZIP |
+| --- | --- |
+| [v0.5.4](https://github.com/buronix/vagrus-dux/releases/tag/v0.5.4) | [vagrus-dux-0.5.4.zip analysis](https://www.virustotal.com/gui/file/b16b2e2553510e43178979e9a705f98323d6c4833bcf179a1b62bf4d2d443e0b) |
+
 ```powershell
 Get-FileHash -Algorithm SHA256 .\vagrus-dux-0.5.4.zip
 ```
