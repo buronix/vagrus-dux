@@ -34,7 +34,10 @@ The ZIP contains Dux files only. The framework is a separate download, so instal
 
 The package includes the C# source and build instructions under `BepInEx/plugins/VagrusDux/src/`. Open `SOURCE.txt` alongside the DLL for the source tag and commit, and use the [GitHub release notes](https://github.com/buronix/vagrus-dux/releases) to verify the ZIP and DLL SHA-256 checksums.
 
-The [VirusTotal report for the v0.5.4 release ZIP](https://www.virustotal.com/gui/file/b16b2e2553510e43178979e9a705f98323d6c4833bcf179a1b62bf4d2d443e0b) applies to files that match the SHA-256 in the [v0.5.4 release notes](https://github.com/buronix/vagrus-dux/releases/tag/v0.5.4).
+Each VirusTotal report applies to the ZIP with the matching SHA-256 in the GitHub release notes.
+
+- [vagrus-dux-0.5.5.zip VirusTotal report](https://www.virustotal.com/gui/file/357ed45f5571307dfb71c1ce3e9b522427797cc079b0354b6703f0a562f36678) · [v0.5.5 release notes](https://github.com/buronix/vagrus-dux/releases/tag/v0.5.5)
+- [vagrus-dux-0.5.4.zip VirusTotal report](https://www.virustotal.com/gui/file/b16b2e2553510e43178979e9a705f98323d6c4833bcf179a1b62bf4d2d443e0b) · [v0.5.4 release notes](https://github.com/buronix/vagrus-dux/releases/tag/v0.5.4)
 
 On **Linux or Steam Deck**, use the Windows build of Vagrus through Proton. Follow the framework's Proton instructions, including the Steam launch option `WINEDLLOVERRIDES="winhttp=n,b" %command%`. Dux was tested in-game on Windows. The Proton setup has yet to be verified in-game with Dux.
 

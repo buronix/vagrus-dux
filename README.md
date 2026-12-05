@@ -70,14 +70,15 @@ Run these commands from the repository root or from `BepInEx/plugins/VagrusDux/s
 
 | Release | VirusTotal report for the release ZIP |
 | --- | --- |
+| [v0.5.5](https://github.com/buronix/vagrus-dux/releases/tag/v0.5.5) | [vagrus-dux-0.5.5.zip analysis](https://www.virustotal.com/gui/file/357ed45f5571307dfb71c1ce3e9b522427797cc079b0354b6703f0a562f36678) |
 | [v0.5.4](https://github.com/buronix/vagrus-dux/releases/tag/v0.5.4) | [vagrus-dux-0.5.4.zip analysis](https://www.virustotal.com/gui/file/b16b2e2553510e43178979e9a705f98323d6c4833bcf179a1b62bf4d2d443e0b) |
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\vagrus-dux-0.5.4.zip
+Get-FileHash -Algorithm SHA256 .\vagrus-dux-0.5.5.zip
 ```
 
 ```bash
-sha256sum vagrus-dux-0.5.4.zip
+sha256sum vagrus-dux-0.5.5.zip
 ```
 
 ## Local diagnostics
