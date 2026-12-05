@@ -29,7 +29,7 @@ Dux holds the route highlight steady while the caravan is moving and recalculate
 ## Requirements
 
 - [Vagrus – The Riven Realms](https://store.steampowered.com/app/909660/Vagrus__The_Riven_Realms/) and [BepInEx 6 for Unity IL2CPP, Windows x64](https://docs.bepinex.dev/master/articles/user_guide/installation/unity_il2cpp.html). The development setup used BepInEx 6.0.0-be.785.
-- [Vagrus Mod Framework by Krugmods](https://www.nexusmods.com/vagrustherivenrealms/mods/4) is the separately installed requirement for the supported setup. It provides the BepInEx 6 Unity IL2CPP environment that Dux uses, including HarmonyX and Il2CppInterop. Dux is a C# plugin that loads directly through BepInEx.
+- [Vagrus Mod Framework by Krugmods](https://www.nexusmods.com/vagrustherivenrealms/mods/4) version 1.38.1 or later is required. It provides the BepInEx 6 Unity IL2CPP environment that Dux uses, including HarmonyX and Il2CppInterop. Dux is a C# plugin that loads directly through BepInEx.
 - On Linux and Steam Deck, use the Windows build of Vagrus through Proton with the same ZIP. Force Proton in Steam under **Properties → Compatibility** and set the launch option below. This package targets that setup. Dux has been tested in-game on Windows, with Proton testing still pending.
 
 ```text
@@ -44,15 +44,7 @@ WINEDLLOVERRIDES="winhttp=n,b" %command%
 
 The Dux ZIP contains only Dux files. It leaves the framework, the BepInEx loader and other mods in place.
 
-You can also extract the ZIP elsewhere and run the included installer with Vagrus closed.
-
-```powershell
-.\Install-Dux.ps1 -GamePath 'C:\Steam\steamapps\common\Vagrus - The Riven Realms'
-```
-
-```bash
-bash install-dux.sh "$HOME/.local/share/Steam/steamapps/common/Vagrus - The Riven Realms"
-```
+If you are upgrading an older development build, move any `VagrusRouteNavigator.Diagnostics.dll` out of `BepInEx/plugins/` before launching the game.
 
 To uninstall, remove `BepInEx/plugins/VagrusDux/`.
 
@@ -61,14 +53,16 @@ To uninstall, remove `BepInEx/plugins/VagrusDux/`.
 Install the [.NET SDK 6.0.428 for Windows or Linux](https://dotnet.microsoft.com/en-us/download/dotnet/6.0). The SDK-style project at `src/Dux/Dux.csproj` targets `net6.0` for the BepInEx runtime. It references the local installation's `BepInEx/core/` and `BepInEx/interop/` assemblies. On Linux, point the build at the Windows game directory used by Proton or a local copy of those references.
 
 ```powershell
-.\scripts\Build.ps1 -GamePath 'C:\Steam\steamapps\common\Vagrus - The Riven Realms'
+$env:VAGRUS_GAME_DIR = 'C:\Steam\steamapps\common\Vagrus - The Riven Realms'
+dotnet build src/Dux/Dux.csproj -c Release -t:PackageMod
 ```
 
 ```bash
-bash scripts/build.sh "$HOME/.local/share/Steam/steamapps/common/Vagrus - The Riven Realms"
+export VAGRUS_GAME_DIR="$HOME/.local/share/Steam/steamapps/common/Vagrus - The Riven Realms"
+dotnet build src/Dux/Dux.csproj -c Release -t:PackageMod
 ```
 
-Run either command from the repository root or from `BepInEx/plugins/VagrusDux/src/` in an extracted release. Both commands build the plugin and create a ZIP in `dist/`. The source bundle includes the project, C# files, build scripts and pinned SDK version. Game and BepInEx assemblies are resolved from your local installation.
+Run these commands from the repository root or from `BepInEx/plugins/VagrusDux/src/` in a working copy of the extracted release. The build creates a ZIP in `dist/` under that directory. The source bundle includes the project, C# files and pinned SDK version. Game and BepInEx assemblies are resolved from your local installation. To record the source commit when rebuilding a release, pass `-p:SourceRevisionId=<commit>` using the commit from `SOURCE.txt`.
 
 ## Verify a release
 

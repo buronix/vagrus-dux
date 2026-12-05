@@ -2,11 +2,12 @@
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>VagrusDux</AssemblyName>
-    <Version>0.5.4</Version>
+    <Version>0.5.5</Version>
+    <PathMap Condition="'$(PathMap)' == ''">$(MSBuildProjectDirectory)=/_/src/Dux</PathMap>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <VagrusGameDir Condition="'$(VagrusGameDir)' == ''">$(VAGRUS_GAME_DIR)</VagrusGameDir>
     <RepoRoot>$(MSBuildProjectDirectory)/../..</RepoRoot>
-    <PackageStage>$(MSBuildProjectDirectory)/obj/dux-package/$(Version)</PackageStage>
+    <PackageStage>$(MSBuildProjectDirectory)/obj/dux-package/$(Version)/manual-install</PackageStage>
     <PackageDir>$(RepoRoot)/dist</PackageDir>
     <PackagePath>$(PackageDir)/vagrus-dux-$(Version).zip</PackagePath>
   </PropertyGroup>
@@ -37,8 +38,6 @@
     </PropertyGroup>
     <ItemGroup>
       <PackageDocs Include="$(RepoRoot)/README.md;$(RepoRoot)/CHANGELOG.md;$(RepoRoot)/LICENSE;$(RepoRoot)/THIRD-PARTY-NOTICES.md" />
-      <InstallScripts Include="$(RepoRoot)/scripts/Install-Dux.ps1;$(RepoRoot)/scripts/install-dux.sh" />
-      <BuildScripts Include="$(RepoRoot)/scripts/Build.ps1;$(RepoRoot)/scripts/build.sh" />
       <PluginSource Include="$(MSBuildProjectDirectory)/*.cs;$(MSBuildProjectFullPath)" />
       <SourceInfo Include="Vagrus Dux $(Version)" />
       <SourceInfo Include="Source tag: https://github.com/buronix/vagrus-dux/tree/v$(Version)" />
@@ -49,9 +48,7 @@
     <MakeDir Directories="$(PluginDir);$(PackageDir)" />
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PluginDir)" />
     <Copy SourceFiles="@(PackageDocs)" DestinationFolder="$(PluginDir)" />
-    <Copy SourceFiles="@(InstallScripts)" DestinationFolder="$(PackageStage)" />
     <Copy SourceFiles="@(PackageDocs);$(RepoRoot)/global.json" DestinationFolder="$(SourceDir)" />
-    <Copy SourceFiles="@(InstallScripts);@(BuildScripts)" DestinationFolder="$(SourceDir)/scripts" />
     <Copy SourceFiles="@(PluginSource)" DestinationFolder="$(SourceDir)/src/Dux" />
     <WriteLinesToFile File="$(PluginDir)/SOURCE.txt" Lines="@(SourceInfo)" Overwrite="true" />
     <ZipDirectory SourceDirectory="$(PackageStage)" DestinationFile="$(PackagePath)" Overwrite="true" />

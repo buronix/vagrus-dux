@@ -25,7 +25,7 @@ Pick a settlement, quest or event marker in the Chart. Vagrus Dux plans the lowe
 
 ## Requirements and installation
 
-1. Install [Vagrus Mod Framework by Krugmods](https://www.nexusmods.com/vagrustherivenrealms/mods/4) following its instructions. It supplies the BepInEx 6 Unity IL2CPP setup used by Dux. If you already use it, keep that installation.
+1. Install [Vagrus Mod Framework by Krugmods](https://www.nexusmods.com/vagrustherivenrealms/mods/4) version 1.38.1 or later following its instructions. It supplies the BepInEx 6 Unity IL2CPP setup used by Dux.
 2. Launch Vagrus once with the framework installed, then close the game.
 3. Extract the Dux ZIP into the folder containing `Vagrus.exe`. The plugin is installed as `BepInEx/plugins/VagrusDux/VagrusDux.dll`.
 4. Open the Chart, select a destination and return to the travel map.

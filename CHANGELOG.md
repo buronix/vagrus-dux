@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.5
+
+- Install Dux by extracting the release ZIP next to the game executable.
+- Bundle the C# source and direct .NET build instructions. The installation and build scripts are available in the source repository.
+
 ## 0.5.4 - Prerelease
 
 - Bundle the Dux source, build scripts, SDK version and license notices alongside the plugin.
