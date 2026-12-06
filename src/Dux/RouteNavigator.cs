@@ -169,7 +169,7 @@ internal sealed class RouteNavigator
             string toUid = to.GetUID();
             if (string.IsNullOrEmpty(uid) || string.IsNullOrEmpty(fromUid) || string.IsNullOrEmpty(toUid) ||
                 !liveLinesByUid.TryAdd(uid, line)) continue;
-            edges.Add(new RouteEdge(uid, fromUid, toUid, cost, TryGetRoadRenderer(line, out _, out _)));
+            edges.Add(new RouteEdge(uid, fromUid, toUid, cost, TryGetRoadRenderer(line, out _, out _), line.normalizedLength));
         }
         string areaEntryUid = null;
         route = areaCandidateUids == null

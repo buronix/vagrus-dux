@@ -6,7 +6,7 @@
 
 *Dux viae*, guide of the road. A route planner for **Vagrus – The Riven Realms**.
 
-Pick a settlement or a visible quest or event marker in the Chart, then return to the travel map. Dux finds the lowest-cost route using the game's road costs and highlights known segments within the current day's budget.
+Pick a settlement or a visible quest or event marker in the Chart, then return to the travel map. Dux finds the lowest-cost route using the game's road costs and access rules. When routes cost the same, it prefers the one with the longest continuous visible approach. Among fully visible routes of equal cost, it prefers the shortest distance on the map. The overlay highlights a continuous stretch within the current day's budget.
 
 | Colour | Movement budget |
 | --- | --- |
@@ -62,7 +62,7 @@ export VAGRUS_GAME_DIR="$HOME/.local/share/Steam/steamapps/common/Vagrus - The R
 dotnet build src/Dux/Dux.csproj -c Release -t:PackageMod
 ```
 
-Run these commands from the repository root or from `BepInEx/plugins/VagrusDux/src/` in a working copy of the extracted release. The build creates a ZIP in `dist/` under that directory. The source bundle includes the project, C# files and pinned SDK version. Game and BepInEx assemblies are resolved from your local installation. To record the source commit when rebuilding a release, pass `-p:SourceRevisionId=<commit>` using the commit from `SOURCE.txt`.
+Run these commands from the repository root or from `BepInEx/plugins/VagrusDux/src/` in a working copy of the extracted release. The build creates a ZIP in `dist/` under that working directory. When rebuilding from an extracted release, keep the parent `VagrusDux/` directory intact. It contains the README, changelog, license and third-party notices that the package includes once. The source bundle includes the project, C# files and pinned SDK version. Game and BepInEx assemblies are resolved from your local installation. To record the source commit when rebuilding a release, pass `-p:SourceRevisionId=<commit>` using the commit from `SOURCE.txt`.
 
 ## Verify a release
 

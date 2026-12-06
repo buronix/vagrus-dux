@@ -2,14 +2,15 @@
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>VagrusDux</AssemblyName>
-    <Version>0.5.6</Version>
+    <Version>0.6.0</Version>
     <PathMap Condition="'$(PathMap)' == ''">$(MSBuildProjectDirectory)=/_/src/Dux</PathMap>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <VagrusGameDir Condition="'$(VagrusGameDir)' == ''">$(VAGRUS_GAME_DIR)</VagrusGameDir>
     <RepoRoot>$(MSBuildProjectDirectory)/../..</RepoRoot>
-    <PackageStage>$(MSBuildProjectDirectory)/obj/dux-package/$(Version)/manual-install</PackageStage>
+    <PackageStage>$(MSBuildProjectDirectory)/obj/dux-package/$(Version)/staging</PackageStage>
     <PackageDir>$(RepoRoot)/dist</PackageDir>
     <PackagePath>$(PackageDir)/vagrus-dux-$(Version).zip</PackagePath>
+    <SourceTag Condition="'$(SourceTag)' == ''">v$(Version)</SourceTag>
   </PropertyGroup>
 
   <ItemGroup>
@@ -35,20 +36,22 @@
     <PropertyGroup>
       <PluginDir>$(PackageStage)/BepInEx/plugins/VagrusDux</PluginDir>
       <SourceDir>$(PluginDir)/src</SourceDir>
+      <PackageDocsDir>$(RepoRoot)</PackageDocsDir>
+      <PackageDocsDir Condition="!Exists('$(RepoRoot)/README.md') And Exists('$(RepoRoot)/../SOURCE.txt')">$(RepoRoot)/..</PackageDocsDir>
     </PropertyGroup>
     <ItemGroup>
-      <PackageDocs Include="$(RepoRoot)/README.md;$(RepoRoot)/CHANGELOG.md;$(RepoRoot)/LICENSE;$(RepoRoot)/THIRD-PARTY-NOTICES.md" />
+      <PackageDocs Include="$(PackageDocsDir)/README.md;$(PackageDocsDir)/CHANGELOG.md;$(PackageDocsDir)/LICENSE;$(PackageDocsDir)/THIRD-PARTY-NOTICES.md" />
       <PluginSource Include="$(MSBuildProjectDirectory)/*.cs;$(MSBuildProjectFullPath)" />
       <SourceInfo Include="Vagrus Dux $(Version)" />
-      <SourceInfo Include="Source tag: https://github.com/buronix/vagrus-dux/tree/v$(Version)" />
+      <SourceInfo Include="Source tag: https://github.com/buronix/vagrus-dux/tree/$(SourceTag)" />
       <SourceInfo Include="Source commit: https://github.com/buronix/vagrus-dux/commit/$(SourceRevisionId)"
                   Condition="'$(SourceRevisionId)' != ''" />
-      <SourceInfo Include="Build instructions: src/README.md (Build and package)" />
+      <SourceInfo Include="Build instructions: README.md (Build and package)" />
     </ItemGroup>
     <MakeDir Directories="$(PluginDir);$(PackageDir)" />
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PluginDir)" />
     <Copy SourceFiles="@(PackageDocs)" DestinationFolder="$(PluginDir)" />
-    <Copy SourceFiles="@(PackageDocs);$(RepoRoot)/global.json" DestinationFolder="$(SourceDir)" />
+    <Copy SourceFiles="$(RepoRoot)/global.json" DestinationFolder="$(SourceDir)" />
     <Copy SourceFiles="@(PluginSource)" DestinationFolder="$(SourceDir)/src/Dux" />
     <WriteLinesToFile File="$(PluginDir)/SOURCE.txt" Lines="@(SourceInfo)" Overwrite="true" />
     <ZipDirectory SourceDirectory="$(PackageStage)" DestinationFile="$(PackagePath)" Overwrite="true" />

@@ -1,10 +1,12 @@
 # Changelog
 
-## 0.5.6
+## 0.6.0
 
 - Exclude roads through nodes unavailable at the current build access level.
 - Prefer a longer continuous visible approach when routes have the same movement cost.
+- Among fully visible routes with the same movement cost, prefer the shortest distance on the map.
 - Stop the route overlay at the first road the map cannot draw.
+- Include each shared document once in the release archive.
 
 ## 0.5.5
 
