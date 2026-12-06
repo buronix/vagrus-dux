@@ -145,6 +145,15 @@ internal sealed class RouteNavigator
         var pool = Line.GetPool(false);
         if (pool == null || pool.Count == 0) return false;
         var edges = new List<RouteEdge>(pool.Count);
+        var build = Game.build;
+        var allowedAccess = new Dictionary<BuildAccess, bool>();
+        bool Allows(BuildAccess access)
+        {
+            if (build == null) return true;
+            if (!allowedAccess.TryGetValue(access, out bool allowed))
+                allowedAccess[access] = allowed = build.TestAccess(access);
+            return allowed;
+        }
         // RouteSearch works with IDs and costs. Keep the matching game lines for drawing.
         liveLinesByUid.Clear();
         for (int i = 0; i < pool.Count; i++)
@@ -154,13 +163,13 @@ internal sealed class RouteNavigator
             var from = line.node1;
             var to = line.node2;
             int cost = line.Movepoint;
-            if (from == null || to == null || cost < 0) continue;
+            if (from == null || to == null || cost < 0 || !Allows(from.access) || !Allows(to.access)) continue;
             string uid = line.GetUID();
             string fromUid = from.GetUID();
             string toUid = to.GetUID();
             if (string.IsNullOrEmpty(uid) || string.IsNullOrEmpty(fromUid) || string.IsNullOrEmpty(toUid) ||
                 !liveLinesByUid.TryAdd(uid, line)) continue;
-            edges.Add(new RouteEdge(uid, fromUid, toUid, cost));
+            edges.Add(new RouteEdge(uid, fromUid, toUid, cost, TryGetRoadRenderer(line, out _, out _)));
         }
         string areaEntryUid = null;
         route = areaCandidateUids == null
@@ -181,6 +190,28 @@ internal sealed class RouteNavigator
         return true;
     }
 
+    private static bool TryGetRoadRenderer(Line line, out SpriteRenderer renderer, out string reason)
+    {
+        renderer = null;
+        if (line == null)
+            reason = "missing-line";
+        else if (!line.IsSeen())
+            reason = "unseen";
+        else if (!line.IsVisible())
+            reason = "not-visible";
+        else
+        {
+            renderer = line.Renderer;
+            if (renderer != null && renderer.sprite != null && renderer.enabled && renderer.gameObject.activeInHierarchy)
+            {
+                reason = null;
+                return true;
+            }
+            reason = "renderer";
+        }
+        return false;
+    }
+
     private void Draw((int Move, int March, int MarchMax) movement)
     {
         var drawableLineUids = new HashSet<string>(StringComparer.Ordinal);
@@ -192,29 +223,18 @@ internal sealed class RouteNavigator
         {
             foreach (var edge in route)
             {
-                // Every step counts toward the day's budget, even when its road cannot be drawn yet.
+                // Paint the continuous prefix within today's budget.
                 cumulativeCost += edge.Cost;
                 if (cumulativeCost > movementLimits.Total)
                 {
                     if (drawnSegments != null) firstSkipped ??= $"budget:{edge.Uid}:{cumulativeCost}";
                     break;
                 }
-                if (!liveLinesByUid.TryGetValue(edge.Uid, out var line) || line == null)
+                liveLinesByUid.TryGetValue(edge.Uid, out var line);
+                if (!TryGetRoadRenderer(line, out var native, out string reason))
                 {
-                    if (drawnSegments != null) firstSkipped ??= $"missing-line:{edge.Uid}";
-                    continue;
-                }
-                bool seen = line.IsSeen();
-                if (!seen || !line.IsVisible())
-                {
-                    if (drawnSegments != null) firstSkipped ??= $"{(seen ? "hidden" : "unseen")}:{edge.Uid}";
-                    continue;
-                }
-                var native = line.Renderer;
-                if (native == null || native.sprite == null || !native.enabled || !native.gameObject.activeInHierarchy)
-                {
-                    if (drawnSegments != null) firstSkipped ??= $"renderer:{edge.Uid}";
-                    continue;
+                    if (drawnSegments != null) firstSkipped = $"{reason}:{edge.Uid}";
+                    break;
                 }
                 drawableLineUids.Add(edge.Uid);
                 if (!overlayByLineUid.TryGetValue(edge.Uid, out var layer) || layer == null)

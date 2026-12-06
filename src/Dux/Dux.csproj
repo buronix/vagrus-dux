@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>VagrusDux</AssemblyName>
-    <Version>0.5.5</Version>
+    <Version>0.5.6</Version>
     <PathMap Condition="'$(PathMap)' == ''">$(MSBuildProjectDirectory)=/_/src/Dux</PathMap>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <VagrusGameDir Condition="'$(VagrusGameDir)' == ''">$(VAGRUS_GAME_DIR)</VagrusGameDir>

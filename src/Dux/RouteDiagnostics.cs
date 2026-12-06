@@ -10,7 +10,7 @@ using HarmonyLib;
 /**
     <summary>Registers the game's navigation hooks and the optional diagnostic hooks.</summary>
 */
-[BepInPlugin(PluginId, "Vagrus Dux", "0.5.5")]
+[BepInPlugin(PluginId, "Vagrus Dux", "0.5.6")]
 public sealed class RouteDiagnostics : BasePlugin
 {
     // BepInEx uses the plugin ID as the configuration key. Keep it stable across releases.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.6
+
+- Exclude roads through nodes unavailable at the current build access level.
+- Prefer a longer continuous visible approach when routes have the same movement cost.
+- Stop the route overlay at the first road the map cannot draw.
+
 ## 0.5.5
 
 - Install Dux by extracting the release ZIP next to the game executable.

@@ -10,13 +10,15 @@ internal sealed class RouteEdge
     public string From { get; }
     public string To { get; }
     public int Cost { get; }
+    public bool CanDraw { get; }
 
-    public RouteEdge(string uid, string from, string to, int cost)
+    public RouteEdge(string uid, string from, string to, int cost, bool canDraw)
     {
         Uid = uid;
         From = from;
         To = to;
         Cost = cost;
+        CanDraw = canDraw;
     }
 }
 
@@ -58,20 +60,21 @@ internal static class RouteSearch
         {
             // Both directions use the same movement cost and refer to the same map renderer.
             AddOutgoingEdge(outgoingEdgesByNode, edge);
-            AddOutgoingEdge(outgoingEdgesByNode, new RouteEdge(edge.Uid, edge.To, edge.From, edge.Cost));
+            AddOutgoingEdge(outgoingEdgesByNode, new RouteEdge(edge.Uid, edge.To, edge.From, edge.Cost, edge.CanDraw));
         }
 
-        var bestCostByNode = new Dictionary<string, int>(StringComparer.Ordinal) { [origin] = 0 };
+        var bestByNode = new Dictionary<string, (int Cost, int NegativeVisiblePrefix)>(StringComparer.Ordinal)
+            { [origin] = (0, -int.MaxValue) };
         var incomingEdgeByNode = new Dictionary<string, RouteEdge>(StringComparer.Ordinal);
         // The sequence preserves discovery order when several queue entries have the same cost.
-        var queue = new System.Collections.Generic.PriorityQueue<string, (int Cost, long Sequence)>();
+        var queue = new System.Collections.Generic.PriorityQueue<string, ((int Cost, int NegativeVisiblePrefix) Score, long Sequence)>();
         long sequence = 0;
-        queue.Enqueue(origin, (0, sequence++));
+        queue.Enqueue(origin, (bestByNode[origin], sequence++));
 
         while (queue.TryDequeue(out var node, out var priority))
         {
             // A cheaper path may have been queued after this entry.
-            if (priority.Cost != bestCostByNode[node]) continue;
+            if (priority.Score != bestByNode[node]) continue;
             if (destinations.Contains(node))
             {
                 reached = node;
@@ -87,11 +90,14 @@ internal static class RouteSearch
             if (!outgoingEdgesByNode.TryGetValue(node, out var outgoingEdges)) continue;
             foreach (var edge in outgoingEdges)
             {
-                int candidateCost = checked(priority.Cost + edge.Cost);
-                if (bestCostByNode.TryGetValue(edge.To, out int bestCost) && bestCost <= candidateCost) continue;
-                bestCostByNode[edge.To] = candidateCost;
+                // A fully visible path wins an equal-cost tie; otherwise prefer a later first gap.
+                int prefix = priority.Score.NegativeVisiblePrefix;
+                if (!edge.CanDraw && prefix == -int.MaxValue) prefix = -priority.Score.Cost;
+                var candidate = (checked(priority.Score.Cost + edge.Cost), prefix);
+                if (bestByNode.TryGetValue(edge.To, out var best) && best.CompareTo(candidate) <= 0) continue;
+                bestByNode[edge.To] = candidate;
                 incomingEdgeByNode[edge.To] = edge;
-                queue.Enqueue(edge.To, (candidateCost, sequence++));
+                queue.Enqueue(edge.To, (candidate, sequence++));
             }
         }
         return null;
