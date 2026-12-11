@@ -16,6 +16,12 @@ Pick a settlement or a visible quest or event marker in the Chart, then return t
 
 Dux holds the route highlight steady while the caravan is moving and recalculates when it stops. Camping and other changes to available movement also trigger recalculation. For a marker with a search radius, it routes to the lowest-cost known entry inside the area. When the area has no known entry, Dux plans towards the visible marker's anchor if available. The colours describe the movement budget. Actual camp effects depend on the comitatus and its actions.
 
+## Safe Passage
+
+Safe Passage is enabled by default. Dux avoids approaches where Arenas Negras can deny passage. During testing, entering Negrasborder4 triggered that event and cost one point of morale and one remaining march point. Dux uses the event's area and node exceptions when planning. If no eligible route remains, the route highlight clears.
+
+To turn Safe Passage off or back on from the game, go to **Options → Mods → Vagrus Dux → Safe Passage**. Changes recalculate the current route without restarting. The checkbox requires [Vagrus Mod Configuration Menu by Krugmods](https://www.nexusmods.com/vagrustherivenrealms/mods/5).
+
 ## Gameplay screenshots
 
 | Route from Mirage towards Crystal | March after normal movement runs out |
@@ -30,6 +36,7 @@ Dux holds the route highlight steady while the caravan is moving and recalculate
 
 - [Vagrus – The Riven Realms](https://store.steampowered.com/app/909660/Vagrus__The_Riven_Realms/) and [BepInEx 6 for Unity IL2CPP, Windows x64](https://docs.bepinex.dev/master/articles/user_guide/installation/unity_il2cpp.html). The development setup used BepInEx 6.0.0-be.785.
 - [Vagrus Mod Framework by Krugmods](https://www.nexusmods.com/vagrustherivenrealms/mods/4) version 1.38.1 or later is required. It provides the BepInEx 6 Unity IL2CPP environment that Dux uses, including HarmonyX and Il2CppInterop. Dux is a C# plugin that loads directly through BepInEx.
+- The Safe Passage checkbox requires a separate install of [Vagrus Mod Configuration Menu](https://www.nexusmods.com/vagrustherivenrealms/mods/5). With the default setting, Dux can be used without the menu.
 - On Linux and Steam Deck, use the Windows build of Vagrus through Proton with the same ZIP. Force Proton in Steam under **Properties → Compatibility** and set the launch option below. This package targets that setup. Dux has been tested in-game on Windows, with Proton testing still pending.
 
 ```text
@@ -46,7 +53,7 @@ The Dux ZIP contains only Dux files. It leaves the framework, the BepInEx loader
 
 If you are upgrading an older development build, move any `VagrusRouteNavigator.Diagnostics.dll` out of `BepInEx/plugins/` before launching the game.
 
-To uninstall, remove `BepInEx/plugins/VagrusDux/`.
+To uninstall, remove `BepInEx/plugins/VagrusDux/` and `Mods/VagrusDux/`.
 
 ## Build and package
 
@@ -70,6 +77,7 @@ Run these commands from the repository root or from `BepInEx/plugins/VagrusDux/s
 
 | Release | VirusTotal report for the release ZIP |
 | --- | --- |
+| [v0.6.0](https://github.com/buronix/vagrus-dux/releases/tag/v0.6.0) | [vagrus-dux-0.6.0.zip analysis](https://www.virustotal.com/gui/file/9b5dcb63edfd652cea474795a1c9d7c5f6bd74703f84fa968a9638ecdb94a4df) |
 | [v0.5.5](https://github.com/buronix/vagrus-dux/releases/tag/v0.5.5) | [vagrus-dux-0.5.5.zip analysis](https://www.virustotal.com/gui/file/357ed45f5571307dfb71c1ce3e9b522427797cc079b0354b6703f0a562f36678) |
 | [v0.5.4](https://github.com/buronix/vagrus-dux/releases/tag/v0.5.4) | [vagrus-dux-0.5.4.zip analysis](https://www.virustotal.com/gui/file/b16b2e2553510e43178979e9a705f98323d6c4833bcf179a1b62bf4d2d443e0b) |
 
@@ -103,6 +111,6 @@ With diagnostics enabled, set `TraceCamp = false` for route logs only. `NAV_OVER
 - `ChartMarkerTargets.cs` resolves points and search areas from the Chart.
 - `CampDiagnostics.cs` and `GraphExport.cs` provide optional developer tools.
 
-Thanks to **Krugmods** for [Vagrus Mod Framework](https://www.nexusmods.com/vagrustherivenrealms/mods/4), the BepInEx, HarmonyX and Il2CppInterop contributors, and **thept01** for the [community map](https://github.com/thept01/vagrus-interactive-map).
+Thanks to **Krugmods** for [Vagrus Mod Framework](https://www.nexusmods.com/vagrustherivenrealms/mods/4) and [Vagrus Mod Configuration Menu](https://www.nexusmods.com/vagrustherivenrealms/mods/5), the BepInEx, HarmonyX and Il2CppInterop contributors, and **thept01** for the [community map](https://github.com/thept01/vagrus-interactive-map).
 
 See [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for licenses and credits. The [Nexus Mods listing text](https://github.com/buronix/vagrus-dux/blob/main/docs/nexus-mods.md) and its [thumbnail](https://github.com/buronix/vagrus-dux/blob/main/assets/dux-nexus-thumbnail.png) are available in this repository.

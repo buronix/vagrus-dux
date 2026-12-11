@@ -1,7 +1,7 @@
 {
   "format": 1,
   "name": "Vagrus Dux",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "file": "settings.cfg",
   "apply": "live",
   "settings": [

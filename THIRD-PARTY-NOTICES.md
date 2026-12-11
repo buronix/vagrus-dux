@@ -12,8 +12,12 @@ The release ZIP contains Dux files only.
 [Vagrus Mod Framework](https://www.nexusmods.com/vagrustherivenrealms/mods/4)
 by **Krugmods** supplies the BepInEx setup for the supported installation.
 Dux calls BepInEx, HarmonyX and the game's C# interop directly. The Lua API is
-unused. Install the framework from its own page. Its author requires permission
+unused by the C# plugin. Install the framework from its own page. Its author requires permission
 for redistribution, and the Dux ZIP contains no framework files.
+
+[Vagrus Mod Configuration Menu](https://www.nexusmods.com/vagrustherivenrealms/mods/5)
+by **Krugmods** provides the in-game Safe Passage checkbox. Dux ships its own
+menu manifest and Lua registration file. Install the configuration menu separately.
 
 [The community map by thept01](https://github.com/thept01/vagrus-interactive-map)
 was used as a reference. Dux reads route data from the running game.

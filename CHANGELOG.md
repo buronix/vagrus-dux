@@ -1,9 +1,9 @@
 # Changelog
 
-## 0.6.1
+## 0.7.0
 
 - Enable Safe Passage by default to avoid approaches affected by the Arenas Negras denial event.
-- Add a live Safe Passage checkbox to the optional Vagrus Mod Configuration Menu.
+- Add a live Safe Passage checkbox in Krugmods' Vagrus Mod Configuration Menu. The menu is required to change this option in-game.
 
 ## 0.6.0
 
