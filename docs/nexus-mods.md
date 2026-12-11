@@ -2,7 +2,7 @@
 
 ## Short description
 
-Pick a settlement, quest or event marker in the Chart. Vagrus Dux plans the lowest-cost route and highlights the known roads you can travel today, with separate colours for normal movement and both march tiers. Requires Vagrus Mod Framework.
+Route planner for Vagrus. Highlights travel within normal movement and both march tiers. Safe Passage avoids approaches affected by the Arenas Negras denial event.
 
 ## Full description
 
@@ -21,6 +21,8 @@ Pick a settlement, quest or event marker in the Chart. Vagrus Dux plans the lowe
 Safe Passage is enabled by default. It avoids approaches where the Arenas Negras denial event can interrupt your journey. In testing, entering Negrasborder4 triggered that event and cost one morale and one remaining march point. Dux uses the event's area and node exceptions when choosing a route.
 
 Install [Vagrus Mod Configuration Menu by Krugmods](https://www.nexusmods.com/vagrustherivenrealms/mods/5) to change Safe Passage from **Options → Mods → Vagrus Dux**. Switching the checkbox recalculates the current route without a restart.
+
+On Windows build 26930553 with Vagrus Mod Framework 1.38.1, the framework can fail while opening Options → Mods. If the tab is empty, the default Safe Passage setting remains enabled.
 
 ## Gameplay screenshots
 
@@ -44,6 +46,7 @@ The package includes the C# source and build instructions under `BepInEx/plugins
 
 Each VirusTotal report applies to the ZIP with the matching SHA-256 in the GitHub release notes.
 
+- [vagrus-dux-0.7.0.zip VirusTotal report](https://www.virustotal.com/gui/file/46178e90ec07886fe884ee710237384642e4069cb46c80edc76d6dbbc31556d1) · [v0.7.0 release notes](https://github.com/buronix/vagrus-dux/releases/tag/v0.7.0)
 - [vagrus-dux-0.6.0.zip VirusTotal report](https://www.virustotal.com/gui/file/9b5dcb63edfd652cea474795a1c9d7c5f6bd74703f84fa968a9638ecdb94a4df) · [v0.6.0 release notes](https://github.com/buronix/vagrus-dux/releases/tag/v0.6.0)
 - [vagrus-dux-0.5.5.zip VirusTotal report](https://www.virustotal.com/gui/file/357ed45f5571307dfb71c1ce3e9b522427797cc079b0354b6703f0a562f36678) · [v0.5.5 release notes](https://github.com/buronix/vagrus-dux/releases/tag/v0.5.5)
 - [vagrus-dux-0.5.4.zip VirusTotal report](https://www.virustotal.com/gui/file/b16b2e2553510e43178979e9a705f98323d6c4833bcf179a1b62bf4d2d443e0b) · [v0.5.4 release notes](https://github.com/buronix/vagrus-dux/releases/tag/v0.5.4)
