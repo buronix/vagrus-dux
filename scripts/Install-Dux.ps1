@@ -28,5 +28,11 @@ if ($game -ne $PSScriptRoot) {
         Copy-Item -LiteralPath (Join-Path $source $file) -Destination (Join-Path $target $file) -Force
     }
     Copy-Item -LiteralPath (Join-Path $source 'src') -Destination $target -Recurse -Force
+    $menu = Join-Path $PSScriptRoot 'Mods/VagrusDux'
+    if (Test-Path -LiteralPath $menu -PathType Container) {
+        $menuTarget = Join-Path $game 'Mods/VagrusDux'
+        New-Item -ItemType Directory -Path $menuTarget -Force | Out-Null
+        foreach ($file in @('mcm.json', 'mod.lua')) { Copy-Item -LiteralPath (Join-Path $menu $file) -Destination $menuTarget -Force }
+    }
 }
 Write-Output (Join-Path $target $assembly)

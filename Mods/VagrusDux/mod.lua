@@ -1,0 +1,1 @@
+-- Registers the Safe Passage settings page. The Dux plugin reads settings.cfg.

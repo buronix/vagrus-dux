@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "name": "Vagrus Dux",
+  "version": "0.6.1",
+  "file": "settings.cfg",
+  "apply": "live",
+  "settings": [
+    {
+      "key": "Enabled",
+      "type": "bool",
+      "label": "Safe Passage",
+      "tooltip": "Avoid approaches where Arenas Negras can deny passage. Changes recalculate the active Dux route.",
+      "default": true
+    }
+  ]
+}

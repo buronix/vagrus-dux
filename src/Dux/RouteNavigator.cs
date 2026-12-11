@@ -13,6 +13,7 @@ internal sealed class RouteNavigator
     private static readonly Color Gold = new Color32(245, 213, 71, 255);
     private static readonly Color Violet = new Color32(193, 92, 240, 255);
     private readonly ManualLogSource traceLog;
+    private readonly SafePassageSettings safePassage;
     private readonly Dictionary<string, SpriteRenderer> overlayByLineUid = new Dictionary<string, SpriteRenderer>(StringComparer.Ordinal);
     private readonly Dictionary<string, Line> liveLinesByUid = new Dictionary<string, Line>(StringComparer.Ordinal);
     private string destinationUid;
@@ -26,9 +27,10 @@ internal sealed class RouteNavigator
     private bool wasMoving;
     private string lastOverlaySnapshot;
 
-    public RouteNavigator(ManualLogSource traceLog)
+    public RouteNavigator(ManualLogSource traceLog, SafePassageSettings safePassage)
     {
         this.traceLog = traceLog;
+        this.safePassage = safePassage;
     }
 
     /**
@@ -145,6 +147,8 @@ internal sealed class RouteNavigator
         var pool = Line.GetPool(false);
         if (pool == null || pool.Count == 0) return false;
         var edges = new List<RouteEdge>(pool.Count);
+        // Avoid locations where the denial may trigger on future travel, regardless of today's event cooldown.
+        var passage = safePassage.Enabled ? new ArenasNegrasPassage() : null;
         var build = Game.build;
         var allowedAccess = new Dictionary<BuildAccess, bool>();
         bool Allows(BuildAccess access)
@@ -168,6 +172,7 @@ internal sealed class RouteNavigator
             string fromUid = from.GetUID();
             string toUid = to.GetUID();
             if (string.IsNullOrEmpty(uid) || string.IsNullOrEmpty(fromUid) || string.IsNullOrEmpty(toUid) ||
+                (passage != null && (passage.Denies(from, fromUid, originUid) || passage.Denies(to, toUid, originUid))) ||
                 !liveLinesByUid.TryAdd(uid, line)) continue;
             edges.Add(new RouteEdge(uid, fromUid, toUid, cost, TryGetRoadRenderer(line, out _, out _), line.normalizedLength));
         }

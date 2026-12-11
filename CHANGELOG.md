@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1
+
+- Enable Safe Passage by default to avoid approaches affected by the Arenas Negras denial event.
+- Add a live Safe Passage checkbox to the optional Vagrus Mod Configuration Menu.
+
 ## 0.6.0
 
 - Exclude roads through nodes unavailable at the current build access level.

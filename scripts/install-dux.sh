@@ -32,5 +32,9 @@ if [[ "$package" != "$game" ]]; then
     mkdir -p -- "$game/$dux"
     cp -- "$package/$dux/$assembly" "$package/$dux/"{README.md,CHANGELOG.md,LICENSE,THIRD-PARTY-NOTICES.md,SOURCE.txt} "$game/$dux/"
     cp -R -- "$package/$dux/src" "$game/$dux/"
+    if [[ -d "$package/Mods/VagrusDux" ]]; then
+        mkdir -p -- "$game/Mods/VagrusDux"
+        cp -- "$package/Mods/VagrusDux/"{mcm.json,mod.lua} "$game/Mods/VagrusDux/"
+    fi
 fi
 printf 'Dux: %s\n' "$game/$dux/$assembly"

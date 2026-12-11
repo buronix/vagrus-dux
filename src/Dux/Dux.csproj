@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>VagrusDux</AssemblyName>
-    <Version>0.6.0</Version>
+    <Version>0.6.1</Version>
     <PathMap Condition="'$(PathMap)' == ''">$(MSBuildProjectDirectory)=/_/src/Dux</PathMap>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <VagrusGameDir Condition="'$(VagrusGameDir)' == ''">$(VAGRUS_GAME_DIR)</VagrusGameDir>
@@ -41,6 +41,8 @@
     </PropertyGroup>
     <ItemGroup>
       <PackageDocs Include="$(PackageDocsDir)/README.md;$(PackageDocsDir)/CHANGELOG.md;$(PackageDocsDir)/LICENSE;$(PackageDocsDir)/THIRD-PARTY-NOTICES.md" />
+      <MenuFiles Include="$(RepoRoot)/Mods/VagrusDux/mcm.json;$(RepoRoot)/Mods/VagrusDux/mod.lua"
+                 Condition="Exists('$(RepoRoot)/Mods/VagrusDux/mcm.json')" />
       <PluginSource Include="$(MSBuildProjectDirectory)/*.cs;$(MSBuildProjectFullPath)" />
       <SourceInfo Include="Vagrus Dux $(Version)" />
       <SourceInfo Include="Source tag: https://github.com/buronix/vagrus-dux/tree/$(SourceTag)" />
@@ -53,6 +55,8 @@
     <Copy SourceFiles="@(PackageDocs)" DestinationFolder="$(PluginDir)" />
     <Copy SourceFiles="$(RepoRoot)/global.json" DestinationFolder="$(SourceDir)" />
     <Copy SourceFiles="@(PluginSource)" DestinationFolder="$(SourceDir)/src/Dux" />
+    <Copy SourceFiles="@(MenuFiles)" DestinationFolder="$(PackageStage)/Mods/VagrusDux" />
+    <Copy SourceFiles="@(MenuFiles)" DestinationFolder="$(SourceDir)/Mods/VagrusDux" />
     <WriteLinesToFile File="$(PluginDir)/SOURCE.txt" Lines="@(SourceInfo)" Overwrite="true" />
     <ZipDirectory SourceDirectory="$(PackageStage)" DestinationFile="$(PackagePath)" Overwrite="true" />
     <Message Text="ZIP: $(PackagePath)" Importance="high" />

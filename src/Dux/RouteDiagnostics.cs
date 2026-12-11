@@ -10,7 +10,7 @@ using HarmonyLib;
 /**
     <summary>Registers the game's navigation hooks and the optional diagnostic hooks.</summary>
 */
-[BepInPlugin(PluginId, "Vagrus Dux", "0.6.0")]
+[BepInPlugin(PluginId, "Vagrus Dux", "0.6.1")]
 public sealed class RouteDiagnostics : BasePlugin
 {
     // BepInEx uses the plugin ID as the configuration key. Keep it stable across releases.
@@ -32,6 +32,7 @@ public sealed class RouteDiagnostics : BasePlugin
     private static bool navigatorUpdatesDisabled;
     private static CampDiagnostics campDiagnostics;
     private static bool markerErrorLogged;
+    private static SafePassageSettings safePassage;
 
     public override void Load()
     {
@@ -45,7 +46,11 @@ public sealed class RouteDiagnostics : BasePlugin
         if (Config.Bind("Graph", "ExportOnLoad", false, "Export one native graph snapshot per launch.").Value)
             graphExport = new GraphExport(logger);
         if (Config.Bind("Navigator", "Enabled", true, "Select a destination from the native Chart.").Value)
-            navigator = new RouteNavigator(traceLog);
+        {
+            safePassage = new SafePassageSettings();
+            safePassage.Refresh();
+            navigator = new RouteNavigator(traceLog, safePassage);
+        }
         if (traceEnabled)
         {
             if (traceCamp)
@@ -67,7 +72,7 @@ public sealed class RouteDiagnostics : BasePlugin
             TryPatch(harmony, typeof(Line), nameof(Line.RefreshNotCrossableCosts), nameof(AfterNavigationChanged));
             TryPatch(harmony, typeof(Caravan), nameof(Caravan.RefreshMovementPoints), nameof(AfterNavigationChanged));
         }
-        logger.LogInfo("Vagrus Dux ready.");
+        logger.LogInfo($"Vagrus Dux ready. Safe Passage={safePassage?.Enabled}");
     }
 
     private static void TryPatch(Harmony harmony, Type targetType, string targetMethodName,
@@ -93,6 +98,11 @@ public sealed class RouteDiagnostics : BasePlugin
         // LateUpdate runs every frame. Share a 500 ms interval across navigation and diagnostics.
         if (Clock.ElapsedMilliseconds < nextSampleMilliseconds) return;
         nextSampleMilliseconds = Clock.ElapsedMilliseconds + 500;
+        if (safePassage?.Refresh() == true)
+        {
+            navigator.Invalidate();
+            logger.LogInfo($"Vagrus Dux Safe Passage={safePassage.Enabled}. Recalculating the active route.");
+        }
         campDiagnostics?.Observe(__instance);
 
         try
