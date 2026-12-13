@@ -16,6 +16,8 @@ Pick a settlement or a visible quest or event marker in the Chart, then return t
 
 Dux holds the route highlight steady while the caravan is moving and recalculates when it stops. Camping and other changes to available movement also trigger recalculation. For a marker with a search radius, it routes to the lowest-cost known entry inside the area. When the area has no known entry, Dux plans towards the visible marker's anchor if available. The colours describe the movement budget. Actual camp effects depend on the comitatus and its actions.
 
+Quaestor can optionally select the next Cursus settlement when the caravan leaves a settlement. Enable **Dux integration** in Quaestor's Mods settings. Dux treats that destination like a Chart selection.
+
 ## Safe Passage
 
 Safe Passage is enabled by default. Dux avoids approaches where Arenas Negras can deny passage. During testing, entering Negrasborder4 triggered that event and cost one point of morale and one remaining march point. Dux uses the event's area and node exceptions when planning. If no eligible route remains, the route highlight clears.

@@ -10,7 +10,7 @@ using HarmonyLib;
 /**
     <summary>Registers the game's navigation hooks and the optional diagnostic hooks.</summary>
 */
-[BepInPlugin(PluginId, "Vagrus Dux", "0.7.0")]
+[BepInPlugin(PluginId, "Vagrus Dux", "0.7.1")]
 public sealed class RouteDiagnostics : BasePlugin
 {
     // BepInEx uses the plugin ID as the configuration key. Keep it stable across releases.
@@ -73,6 +73,18 @@ public sealed class RouteDiagnostics : BasePlugin
             TryPatch(harmony, typeof(Caravan), nameof(Caravan.RefreshMovementPoints), nameof(AfterNavigationChanged));
         }
         logger.LogInfo($"Vagrus Dux ready. Safe Passage={safePassage?.Enabled}");
+    }
+
+    /// <summary>Selects a discovered settlement in Dux via its game UID on the game thread.</summary>
+    public bool TrySelectDestination(string nodeUid)
+    {
+        if (navigator == null || navigatorUpdatesDisabled || string.IsNullOrEmpty(nodeUid) || Map.Instance == null)
+            return false;
+        var node = Node.FindByUID(nodeUid);
+        if (node == null || !node.IsSettlement() || !node.IsSeen() || !node.IsAvailableInOpenWorld)
+            return false;
+        navigator.Select(node);
+        return true;
     }
 
     private static void TryPatch(Harmony harmony, Type targetType, string targetMethodName,
