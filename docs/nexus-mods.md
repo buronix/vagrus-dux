@@ -46,12 +46,14 @@ The package includes the C# source and build instructions under `BepInEx/plugins
 
 Each VirusTotal report applies to the ZIP with the matching SHA-256 in the GitHub release notes.
 
-- [vagrus-dux-0.7.0.zip VirusTotal report](https://www.virustotal.com/gui/file/46178e90ec07886fe884ee710237384642e4069cb46c80edc76d6dbbc31556d1) · [v0.7.0 release notes](https://github.com/buronix/vagrus-dux/releases/tag/v0.7.0)
-- [vagrus-dux-0.6.0.zip VirusTotal report](https://www.virustotal.com/gui/file/9b5dcb63edfd652cea474795a1c9d7c5f6bd74703f84fa968a9638ecdb94a4df) · [v0.6.0 release notes](https://github.com/buronix/vagrus-dux/releases/tag/v0.6.0)
-- [vagrus-dux-0.5.5.zip VirusTotal report](https://www.virustotal.com/gui/file/357ed45f5571307dfb71c1ce3e9b522427797cc079b0354b6703f0a562f36678) · [v0.5.5 release notes](https://github.com/buronix/vagrus-dux/releases/tag/v0.5.5)
-- [vagrus-dux-0.5.4.zip VirusTotal report](https://www.virustotal.com/gui/file/b16b2e2553510e43178979e9a705f98323d6c4833bcf179a1b62bf4d2d443e0b) · [v0.5.4 release notes](https://github.com/buronix/vagrus-dux/releases/tag/v0.5.4)
+- [vagrus-dux-0.7.1.zip VirusTotal report](https://www.virustotal.com/gui/file/0144b9ab0c783092dd1cf2f5e14a74d097ef842707770594726bf445fd5504b3) · [Latest release](https://github.com/buronix/vagrus-dux/releases/latest)
+
 
 On **Linux or Steam Deck**, use the Windows build of Vagrus through Proton. Follow the framework's Proton instructions, including the Steam launch option `WINEDLLOVERRIDES="winhttp=n,b" %command%`. Dux was tested in-game on Windows. The Proton setup has yet to be verified in-game with Dux.
+
+## Optional Quaestor integration
+
+Dux supports route selection from [Vagrus Quaestor](https://www.nexusmods.com/vagrustherivenrealms/mods/29). Manual quest marker and settlement selection remains available.
 
 ## Credits and license
 

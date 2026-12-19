@@ -71,7 +71,7 @@ export VAGRUS_GAME_DIR="$HOME/.local/share/Steam/steamapps/common/Vagrus - The R
 dotnet build src/Dux/Dux.csproj -c Release -t:PackageMod
 ```
 
-Run these commands from the repository root or from `BepInEx/plugins/VagrusDux/src/` in a working copy of the extracted release. The build creates a ZIP in `dist/` under that working directory. When rebuilding from an extracted release, keep the parent `VagrusDux/` directory intact. It contains the README, changelog, license and third-party notices that the package includes once. The source bundle includes the project, C# files and pinned SDK version. Game and BepInEx assemblies are resolved from your local installation. To record the source commit when rebuilding a release, pass `-p:SourceRevisionId=<commit>` using the commit from `SOURCE.txt`.
+Run these packaging commands from the repository root. To build the bundled source from the extracted release, use the same dotnet command without -t:PackageMod. The build creates a ZIP in `dist/` under that working directory. When rebuilding from an extracted release, keep the parent `VagrusDux/` directory intact. It contains the README, changelog, license and third-party notices that the package includes once. The source bundle includes the project, C# files and pinned SDK version. Game and BepInEx assemblies are resolved from your local installation. To record the source commit when rebuilding a release, pass `-p:SourceRevisionId=<commit>` using the commit from `SOURCE.txt`.
 
 ## Verify a release
 
@@ -79,17 +79,14 @@ Run these commands from the repository root or from `BepInEx/plugins/VagrusDux/s
 
 | Release | VirusTotal report for the release ZIP |
 | --- | --- |
-| [v0.7.0](https://github.com/buronix/vagrus-dux/releases/tag/v0.7.0) | [vagrus-dux-0.7.0.zip analysis](https://www.virustotal.com/gui/file/46178e90ec07886fe884ee710237384642e4069cb46c80edc76d6dbbc31556d1) |
-| [v0.6.0](https://github.com/buronix/vagrus-dux/releases/tag/v0.6.0) | [vagrus-dux-0.6.0.zip analysis](https://www.virustotal.com/gui/file/9b5dcb63edfd652cea474795a1c9d7c5f6bd74703f84fa968a9638ecdb94a4df) |
-| [v0.5.5](https://github.com/buronix/vagrus-dux/releases/tag/v0.5.5) | [vagrus-dux-0.5.5.zip analysis](https://www.virustotal.com/gui/file/357ed45f5571307dfb71c1ce3e9b522427797cc079b0354b6703f0a562f36678) |
-| [v0.5.4](https://github.com/buronix/vagrus-dux/releases/tag/v0.5.4) | [vagrus-dux-0.5.4.zip analysis](https://www.virustotal.com/gui/file/b16b2e2553510e43178979e9a705f98323d6c4833bcf179a1b62bf4d2d443e0b) |
+| [Latest release](https://github.com/buronix/vagrus-dux/releases/latest) | [vagrus-dux-0.7.1.zip analysis](https://www.virustotal.com/gui/file/0144b9ab0c783092dd1cf2f5e14a74d097ef842707770594726bf445fd5504b3) |
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\vagrus-dux-0.5.5.zip
+Get-FileHash -Algorithm SHA256 .\vagrus-dux-0.7.1.zip
 ```
 
 ```bash
-sha256sum vagrus-dux-0.5.5.zip
+sha256sum vagrus-dux-0.7.1.zip
 ```
 
 ## Local diagnostics
