@@ -50,13 +50,14 @@
                   Condition="'$(SourceRevisionId)' != ''" />
       <SourceInfo Include="Build instructions: README.md (Build and package)" />
     </ItemGroup>
+    <RemoveDir Directories="$(PackageStage)" />
     <MakeDir Directories="$(PluginDir);$(PackageDir)" />
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PluginDir)" />
     <Copy SourceFiles="@(PackageDocs)" DestinationFolder="$(PluginDir)" />
     <Copy SourceFiles="$(RepoRoot)/global.json" DestinationFolder="$(SourceDir)" />
     <Copy SourceFiles="@(PluginSource)" DestinationFolder="$(SourceDir)/src/Dux" />
     <Copy SourceFiles="@(MenuFiles)" DestinationFolder="$(PackageStage)/Mods/VagrusDux" />
-    <Copy SourceFiles="@(MenuFiles)" DestinationFolder="$(SourceDir)/Mods/VagrusDux" />
+
     <WriteLinesToFile File="$(PluginDir)/SOURCE.txt" Lines="@(SourceInfo)" Overwrite="true" />
     <ZipDirectory SourceDirectory="$(PackageStage)" DestinationFile="$(PackagePath)" Overwrite="true" />
     <Message Text="ZIP: $(PackagePath)" Importance="high" />
