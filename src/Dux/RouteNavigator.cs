@@ -45,6 +45,8 @@ internal sealed class RouteNavigator
         if (string.IsNullOrEmpty(uid)) return;
         var map = Map.Instance;
         if (map == null) return;
+        // Clear any previous route immediately. The next update may be delayed by movement or range recalculation.
+        ClearOverlay();
         mapPointer = map.Pointer;
         destinationName = title ?? node.GetName(false, false);
         destinationUid = uid;
@@ -63,6 +65,7 @@ internal sealed class RouteNavigator
         // Keep a valid selection when the newly selected area has no usable entry.
         var map = Map.Instance;
         if (map == null || candidateNodeUids.Count == 0) return;
+        ClearOverlay();
         mapPointer = map.Pointer;
         destinationName = $"Area: {title}";
         destinationUid = null;

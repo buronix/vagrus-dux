@@ -19,7 +19,8 @@ internal static class ChartMarkerTargets
     public static void Select(ChartUI chart, POIAreaMarker marker, RouteNavigator navigator,
         ManualLogSource log, ManualLogSource traceLog)
     {
-        if (marker == null || !marker.Visible || !chart.IsTop()) return;
+        // The hook captured visibility before invoking the native click handler.
+        if (marker == null) return;
 
         string title = string.IsNullOrWhiteSpace(marker.Title) ? "Chart marker" : marker.Title;
         var candidateNodeUids = new HashSet<string>(StringComparer.Ordinal);
@@ -28,18 +29,24 @@ internal static class ChartMarkerTargets
         if (!float.IsFinite(markerRadius) || markerRadius < 0f)
         {
             traceLog?.LogInfo($"NAV_MARKER unavailable title={title} reason=invalid-range");
+            navigator.Reset();
             return;
         }
 
         // A zero-radius marker has a single destination, provided the Chart exposes it.
         if (markerRadius == 0f)
         {
-            if (IsPublicPoint(markerNode, chart))
+            // A visible exact quest marker is itself a public destination, even without a separate POI.
+            if (markerNode != null && !string.IsNullOrEmpty(markerNode.GetUID()))
             {
                 traceLog?.LogInfo($"NAV_MARKER point title={title} type={marker.GetMarkerType()}");
                 navigator.Select(markerNode, title);
             }
-            else traceLog?.LogInfo($"NAV_MARKER unavailable title={title} reason=no-public-point");
+            else
+            {
+                traceLog?.LogInfo($"NAV_MARKER unavailable title={title} reason=no-public-point");
+                navigator.Reset();
+            }
             return;
         }
 
@@ -84,7 +91,7 @@ internal static class ChartMarkerTargets
         {
             navigator.SelectArea(title, candidateNodeUids);
         }
-        else if (circle != null && markerNode != null && !string.IsNullOrEmpty(markerNode.GetUID()))
+        else if (markerNode != null && !string.IsNullOrEmpty(markerNode.GetUID()))
         {
             // A visible area can be planned towards before its enclosing roads have been discovered.
             // Use the Chart marker's anchor and leave road discovery to the travel overlay.
@@ -92,7 +99,11 @@ internal static class ChartMarkerTargets
                 "reason=no-known-area-entry");
             navigator.Select(markerNode, title);
         }
-        else traceLog?.LogInfo($"NAV_MARKER unavailable title={title} reason=no-area-entry-or-anchor");
+        else
+        {
+            traceLog?.LogInfo($"NAV_MARKER unavailable title={title} reason=no-area-entry-or-anchor");
+            navigator.Reset();
+        }
     }
 
     private static bool AddRoadNodes(ChartUI chart, RectTransform circle, Rect rect,

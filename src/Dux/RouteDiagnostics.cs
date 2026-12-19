@@ -67,7 +67,7 @@ public sealed class RouteDiagnostics : BasePlugin
         if (navigator != null)
         {
             TryPatch(harmony, typeof(ChartUI), nameof(ChartUI.ClickPOI), nameof(AfterChartClick));
-            TryPatch(harmony, typeof(ChartUI), nameof(ChartUI.OnMarkerClicked), nameof(AfterMarkerClick));
+            TryPatch(harmony, typeof(ChartUI), nameof(ChartUI.OnMarkerClicked), nameof(AfterMarkerClick), nameof(BeforeMarkerClick));
             TryPatch(harmony, typeof(Line), nameof(Line.UpdateDistances), nameof(AfterNavigationChanged));
             TryPatch(harmony, typeof(Line), nameof(Line.RefreshNotCrossableCosts), nameof(AfterNavigationChanged));
             TryPatch(harmony, typeof(Caravan), nameof(Caravan.RefreshMovementPoints), nameof(AfterNavigationChanged));
@@ -75,7 +75,7 @@ public sealed class RouteDiagnostics : BasePlugin
         logger.LogInfo($"Vagrus Dux ready. Safe Passage={safePassage?.Enabled}");
     }
 
-    /// <summary>Selects a discovered settlement in Dux via its game UID on the game thread.</summary>
+    /** <summary>Selects a discovered settlement in Dux via its game UID on the game thread.</summary> */
     public bool TrySelectDestination(string nodeUid)
     {
         if (navigator == null || navigatorUpdatesDisabled || string.IsNullOrEmpty(nodeUid) || Map.Instance == null)
@@ -84,6 +84,7 @@ public sealed class RouteDiagnostics : BasePlugin
         if (node == null || !node.IsSettlement() || !node.IsSeen() || !node.IsAvailableInOpenWorld)
             return false;
         navigator.Select(node);
+        traceLog?.LogInfo($"NAV_EXTERNAL_DESTINATION {nodeUid}");
         return true;
     }
 
@@ -188,9 +189,22 @@ public sealed class RouteDiagnostics : BasePlugin
         }
     }
 
-    public static void AfterMarkerClick(ChartUI __instance, [HarmonyArgument(0)] POIAreaMarker marker)
+    // The native click can change the active Chart panel or marker visibility before the postfix.
+    public static void BeforeMarkerClick(ChartUI __instance, [HarmonyArgument(0)] POIAreaMarker marker, out bool __state)
     {
-        if (navigator == null) return;
+        __state = false;
+        try { __state = marker != null && marker.Visible && __instance.IsTop(); }
+        catch (Exception error)
+        {
+            if (markerErrorLogged) return;
+            markerErrorLogged = true;
+            logger.LogWarning($"NAV_MARKER_ERROR {error}");
+        }
+    }
+
+    public static void AfterMarkerClick(ChartUI __instance, [HarmonyArgument(0)] POIAreaMarker marker, bool __state)
+    {
+        if (navigator == null || !__state) return;
         try
         {
             ChartMarkerTargets.Select(__instance, marker, navigator, logger, traceLog);

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.1
+
+- Expose discovered settlement selection for Quaestor's optional departure integration.
+- Respect visible quest marker selections even when the underlying node has no separate Chart POI.
+- Clear the previous route overlay as soon as a new destination is selected, including when recalculation is delayed.
+- Capture marker visibility before the native click handler changes the Chart state.
+
 ## 0.7.0
 
 - Enable Safe Passage by default to avoid approaches affected by the Arenas Negras denial event.
