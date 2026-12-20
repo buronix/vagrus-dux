@@ -15,12 +15,13 @@ Route planner for Vagrus. Highlights travel within normal movement and both marc
 - **Green** is normal movement. **Yellow** uses up to half of your effective maximum march allowance, rounded up. **Violet** uses the rest of the available march allowance.
 - Dux keeps the route highlight steady during travel and refreshes it when the caravan stops, camps or changes its available movement.
 - For a marker with a search radius, Dux chooses the cheapest known entry into the area. When the area has no known entry, Dux plans towards the visible marker's anchor if available.
+- Optional **Spoiler: exact mission destinations** guides you directly to the original objective node when the game's marker or task exposes a unique destination. This may reveal hidden quest locations and is disabled by default.
 
 ## Safe Passage
 
-Safe Passage is enabled by default. It avoids approaches where the Arenas Negras denial event can interrupt your journey. In testing, entering Negrasborder4 triggered that event and cost one morale and one remaining march point. Dux uses the event's area and node exceptions when choosing a route.
+Safe Passage is enabled by default. It avoids approaches where the Arenas Negras denial event can interrupt your journey. In testing, entering Negrasborder4 triggered that event and cost one morale and one remaining march point. Dux uses the event's area and node exceptions and checks the journal requirements as your campaign progresses.
 
-Install [Vagrus Mod Configuration Menu by Krugmods](https://www.nexusmods.com/vagrustherivenrealms/mods/5) to change Safe Passage from **Options → Mods → Vagrus Dux**. Switching the checkbox recalculates the current route without a restart.
+Install [Vagrus Mod Configuration Menu by Krugmods](https://www.nexusmods.com/vagrustherivenrealms/mods/5) to change Safe Passage or spoiler destinations from **Options → Mods → Vagrus Dux**. Changing either checkbox recalculates the current route without a restart.
 
 On Windows build 26930553 with Vagrus Mod Framework 1.38.1, the framework can fail while opening Options → Mods. If the tab is empty, the default Safe Passage setting remains enabled.
 
@@ -42,11 +43,7 @@ The default Safe Passage setting works with the framework alone. The ability to 
 
 The ZIP contains Dux files only. Install the framework and the configuration menu from their own pages. To uninstall Dux, close the game and remove `BepInEx/plugins/VagrusDux/` and `Mods/VagrusDux/`.
 
-The package includes the C# source and build instructions under `BepInEx/plugins/VagrusDux/src/`. Open `SOURCE.txt` alongside the DLL for the source tag and commit, and use the [GitHub release notes](https://github.com/buronix/vagrus-dux/releases) to verify the ZIP and DLL SHA-256 checksums.
-
-Each VirusTotal report applies to the ZIP with the matching SHA-256 in the GitHub release notes.
-
-- [vagrus-dux-0.7.1.zip VirusTotal report](https://www.virustotal.com/gui/file/0144b9ab0c783092dd1cf2f5e14a74d097ef842707770594726bf445fd5504b3) · [Latest release](https://github.com/buronix/vagrus-dux/releases/latest)
+The package includes the C# source and build instructions under `BepInEx/plugins/VagrusDux/src/`. Open `SOURCE.txt` alongside the DLL for the source tag and commit. The [latest GitHub release](https://github.com/buronix/vagrus-dux/releases/latest) contains ZIP and DLL SHA-256 checksums and the corresponding VirusTotal reports.
 
 
 On **Linux or Steam Deck**, use the Windows build of Vagrus through Proton. Follow the framework's Proton instructions, including the Steam launch option `WINEDLLOVERRIDES="winhttp=n,b" %command%`. Dux was tested in-game on Windows. The Proton setup has yet to be verified in-game with Dux.

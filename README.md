@@ -42,7 +42,7 @@ To turn Safe Passage off or back on from the game, go to **Options → Mods → 
 
 - [Vagrus – The Riven Realms](https://store.steampowered.com/app/909660/Vagrus__The_Riven_Realms/) and [BepInEx 6 for Unity IL2CPP, Windows x64](https://docs.bepinex.dev/master/articles/user_guide/installation/unity_il2cpp.html). The development setup used BepInEx 6.0.0-be.785.
 - [Vagrus Mod Framework by Krugmods](https://www.nexusmods.com/vagrustherivenrealms/mods/4) version 1.38.1 or later is required. It provides the BepInEx 6 Unity IL2CPP environment that Dux uses, including HarmonyX and Il2CppInterop. Dux is a C# plugin that loads directly through BepInEx.
-- The Safe Passage checkbox requires a separate install of [Vagrus Mod Configuration Menu](https://www.nexusmods.com/vagrustherivenrealms/mods/5). With the default setting, Dux can be used without the menu.
+- Changing the navigation options in-game requires a separate install of [Vagrus Mod Configuration Menu](https://www.nexusmods.com/vagrustherivenrealms/mods/5). Dux works with its default settings without the menu.
 - On Linux and Steam Deck, use the Windows build of Vagrus through Proton with the same ZIP. Force Proton in Steam under **Properties → Compatibility** and set the launch option below. This package targets that setup. Dux has been tested in-game on Windows, with Proton testing still pending.
 
 ```text
@@ -53,7 +53,7 @@ WINEDLLOVERRIDES="winhttp=n,b" %command%
 
 1. Follow the [Vagrus Mod Framework installation instructions](https://www.nexusmods.com/vagrustherivenrealms/mods/4) and launch Vagrus once so BepInEx can generate the interop assemblies. If the framework already works in your game, keep that installation.
 2. Close Vagrus.
-3. Download `vagrus-dux-<version>.zip` from [Releases](https://github.com/buronix/vagrus-dux/releases) and extract it next to `Vagrus.exe`. The plugin is installed as `BepInEx/plugins/VagrusDux/VagrusDux.dll`.
+3. Download the ZIP from the [latest release](https://github.com/buronix/vagrus-dux/releases/latest) and extract it next to `Vagrus.exe`. The plugin is installed as `BepInEx/plugins/VagrusDux/VagrusDux.dll`.
 
 The Dux ZIP contains only Dux files. It leaves the framework, the BepInEx loader and other mods in place.
 
@@ -81,17 +81,7 @@ Run these packaging commands from the repository root. To build the bundled sour
 
 `BepInEx/plugins/VagrusDux/SOURCE.txt` links to the version tag and records the commit for published builds. Open that tag to compare the bundled source. The release notes list SHA-256 checksums for the ZIP and its embedded `VagrusDux.dll`.
 
-| Release | VirusTotal report for the release ZIP |
-| --- | --- |
-| [Latest release](https://github.com/buronix/vagrus-dux/releases/latest) | [vagrus-dux-0.7.1.zip analysis](https://www.virustotal.com/gui/file/0144b9ab0c783092dd1cf2f5e14a74d097ef842707770594726bf445fd5504b3) |
-
-```powershell
-Get-FileHash -Algorithm SHA256 .\vagrus-dux-0.7.1.zip
-```
-
-```bash
-sha256sum vagrus-dux-0.7.1.zip
-```
+The corresponding GitHub release notes contain the VirusTotal reports for the exact archive and DLL.
 
 ## Local diagnostics
 

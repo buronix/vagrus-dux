@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.7.4
+## 0.8.0
 
 - Add **Spoiler: exact mission destinations**, an optional setting that routes directly to the original objective node when the game's marker or task exposes a unique destination. Disabled by default, with live switching and route recalculation.
 - Make Safe Passage respond to campaign progress by evaluating the native Arenas Negras journal requirements. Allow routes through the area when those requirements prevent the denial event, including objectives stored in a separate narrative dependency block.
