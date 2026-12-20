@@ -1,1 +1,1 @@
--- Registers the Safe Passage settings page. The Dux plugin reads settings.cfg.
+-- Registers the navigation settings page. The Dux plugin reads settings.cfg.

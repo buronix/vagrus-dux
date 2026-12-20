@@ -1,7 +1,7 @@
 {
   "format": 1,
   "name": "Vagrus Dux",
-  "version": "0.7.3",
+  "version": "0.7.4",
   "file": "settings.cfg",
   "apply": "live",
   "settings": [
@@ -11,6 +11,13 @@
       "label": "Safe Passage",
       "tooltip": "Avoid approaches where Arenas Negras can deny passage. Changes recalculate the active Dux route.",
       "default": true
+    },
+    {
+      "key": "SpoilerDestinations",
+      "type": "bool",
+      "label": "Spoiler: exact mission destinations",
+      "tooltip": "Route to a mission's original hidden destination when the game exposes it. May reveal spoilers. Changes recalculate the active route.",
+      "default": false
     }
   ]
 }

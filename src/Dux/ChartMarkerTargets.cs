@@ -87,9 +87,12 @@ internal static class ChartMarkerTargets
 
         traceLog?.LogInfo($"NAV_MARKER area title={title} type={marker.GetMarkerType()} range={markerRadius} " +
             $"circle={circle != null} projection={projectedRoadNodes} visibleCandidates={candidateNodeUids.Count}");
+        string exactNodeUid = null;
+        try { exactNodeUid = ReadOriginalDestination(marker, traceLog); }
+        catch (Exception error) { traceLog?.LogWarning($"NAV_MARKER_TARGET unavailable: {error.Message}"); }
         if (candidateNodeUids.Count != 0)
         {
-            navigator.SelectArea(title, candidateNodeUids);
+            navigator.SelectArea(title, candidateNodeUids, exactNodeUid);
         }
         else if (markerNode != null && !string.IsNullOrEmpty(markerNode.GetUID()))
         {
@@ -97,13 +100,45 @@ internal static class ChartMarkerTargets
             // Use the Chart marker's anchor and leave road discovery to the travel overlay.
             traceLog?.LogInfo($"NAV_MARKER anchor title={title} node={markerNode.GetUID()} seen={markerNode.IsSeen()} " +
                 "reason=no-known-area-entry");
-            navigator.Select(markerNode, title);
+            candidateNodeUids.Add(markerNode.GetUID());
+            navigator.SelectArea(title, candidateNodeUids, exactNodeUid);
         }
         else
         {
             traceLog?.LogInfo($"NAV_MARKER unavailable title={title} reason=no-area-entry-or-anchor");
             navigator.Reset();
         }
+    }
+
+    /**
+        <summary>Reads the original native objective node before the chart's search-area displacement.</summary>
+    */
+    private static string ReadOriginalDestination(POIAreaMarker marker, ManualLogSource traceLog)
+    {
+        var journalMarker = marker.JournalMarker;
+        var task = marker.TaskInstance;
+        var passenger = marker.Passenger ?? task?.passenger;
+        var original = journalMarker?.GetMarkerNode(false) ?? marker.NodeOriginal;
+        Node exact = original;
+        if (passenger?.destNode != null)
+            exact = passenger.destNode;
+        else if (task != null)
+        {
+            var targets = task.targetNodes;
+            // A task can have several actual targets. Only resolve a unique target or one explicitly bound to this marker.
+            if (targets != null && targets.Count > 0)
+            {
+                exact = targets.Count == 1 ? targets[0] : null;
+                for (int i = 0; exact == null && i < targets.Count; i++)
+                    if (targets[i]?.GetUID() == original?.GetUID()) exact = targets[i];
+            }
+            else if (task.destNode != null) exact = task.destNode;
+        }
+        traceLog?.LogInfo($"NAV_MARKER_TARGET title={marker.Title} markerType={journalMarker?.type} " +
+            $"display={marker.Node?.GetUID()} original={marker.NodeOriginal?.GetUID()} configured={journalMarker?.node?.GetUID()} " +
+            $"random={journalMarker?.randomNode?.GetUID()} taskDestination={task?.destNode?.GetUID()} " +
+            $"taskTargets={task?.targetNodes?.Count} passenger={passenger?.destNode?.GetUID()} resolved={exact?.GetUID()}");
+        return exact?.GetUID();
     }
 
     private static bool AddRoadNodes(ChartUI chart, RectTransform circle, Rect rect,

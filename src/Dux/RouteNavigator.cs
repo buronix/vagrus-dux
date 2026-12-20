@@ -30,6 +30,9 @@ internal sealed class RouteNavigator
     private float nextPassageCheck;
     private string passageEvidence;
 
+    private HashSet<string> ActiveAreaCandidates => safePassage.SpoilerDestinations && destinationUid != null
+        ? null : areaCandidateUids;
+
     public RouteNavigator(ManualLogSource traceLog, SafePassageSettings safePassage)
     {
         this.traceLog = traceLog;
@@ -62,8 +65,9 @@ internal sealed class RouteNavigator
         <summary>Selects an area whose reachable entry will be chosen by movement cost.</summary>
         <param name="title">Chart marker title used in diagnostics.</param>
         <param name="candidateNodeUids">Known node UIDs that can satisfy the destination.</param>
+        <param name="exactNodeUid">Original objective node used only when spoiler destinations are enabled.</param>
     */
-    public void SelectArea(string title, HashSet<string> candidateNodeUids)
+    public void SelectArea(string title, HashSet<string> candidateNodeUids, string exactNodeUid = null)
     {
         // Keep a valid selection when the newly selected area has no usable entry.
         var map = Map.Instance;
@@ -71,7 +75,7 @@ internal sealed class RouteNavigator
         ClearOverlay();
         mapPointer = map.Pointer;
         destinationName = $"Area: {title}";
-        destinationUid = null;
+        destinationUid = exactNodeUid;
         areaCandidateUids = candidateNodeUids;
         routeNeedsRebuild = true;
         traceLog?.LogInfo($"NAV_DESTINATION_AREA {title} candidates={candidateNodeUids.Count}");
@@ -118,7 +122,8 @@ internal sealed class RouteNavigator
         var origin = caravan.curNode;
         if (origin == null || map.nodesInMovementRange == null || map.nodesInMovementRange.Count == 0) return;
         string originUid = origin.GetUID();
-        if (originUid == destinationUid || (areaCandidateUids != null && areaCandidateUids.Contains(originUid)))
+        var activeArea = ActiveAreaCandidates;
+        if (activeArea == null ? originUid == destinationUid : activeArea.Contains(originUid))
         {
             traceLog?.LogInfo($"NAV_ARRIVED {destinationName}");
             Reset();
@@ -191,21 +196,22 @@ internal sealed class RouteNavigator
             edges.Add(new RouteEdge(uid, fromUid, toUid, cost, TryGetRoadRenderer(line, out _, out _), line.normalizedLength));
         }
         string areaEntryUid = null;
-        route = areaCandidateUids == null
+        var activeArea = ActiveAreaCandidates;
+        route = activeArea == null
             ? RouteSearch.Find(edges, originUid, destinationUid)
-            : RouteSearch.FindNearest(edges, originUid, areaCandidateUids, out areaEntryUid);
+            : RouteSearch.FindNearest(edges, originUid, activeArea, out areaEntryUid);
         if (traceLog == null) return true;
         if (route == null)
         {
             traceLog.LogInfo($"NAV_ROUTE unavailable destination={destinationName} origin={originUid} " +
-                $"target={destinationUid ?? string.Join(",", areaCandidateUids ?? new HashSet<string>())} " +
+                $"target={(activeArea == null ? destinationUid : string.Join(",", activeArea))} " +
                 $"safePassage={safePassage.Enabled} denialPossible={passage?.DenialPossible}");
             if (excludedByPassage is { Count: > 0 })
             {
                 edges.AddRange(excludedByPassage);
-                var unfiltered = areaCandidateUids == null
+                var unfiltered = activeArea == null
                     ? RouteSearch.Find(edges, originUid, destinationUid)
-                    : RouteSearch.FindNearest(edges, originUid, areaCandidateUids, out _);
+                    : RouteSearch.FindNearest(edges, originUid, activeArea, out _);
                 int cost = 0;
                 if (unfiltered != null)
                     foreach (var edge in unfiltered) cost += edge.Cost;
@@ -219,7 +225,9 @@ internal sealed class RouteNavigator
             int cost = 0;
             foreach (var edge in route) cost += edge.Cost;
             string entry = areaEntryUid == null ? "" : $" entry={areaEntryUid}";
-            traceLog.LogInfo($"NAV_ROUTE destination={destinationName} cost={cost} segments={route.Count}{entry}");
+            string mode = areaCandidateUids == null ? "point" : activeArea == null ? "spoiler" : "area";
+            traceLog.LogInfo($"NAV_ROUTE destination={destinationName} cost={cost} segments={route.Count}{entry} " +
+                $"mode={mode} target={areaEntryUid ?? destinationUid}");
         }
         return true;
     }

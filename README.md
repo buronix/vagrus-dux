@@ -18,6 +18,10 @@ Dux holds the route highlight steady while the caravan is moving and recalculate
 
 Quaestor can optionally select the next Cursus settlement when the caravan leaves a settlement. Enable **Dux integration** in Quaestor's Mods settings. Dux treats that destination like a Chart selection.
 
+## Spoiler destinations
+
+Enable **Spoiler: exact mission destinations** in Options → Mods → Vagrus Dux to route directly to the original objective node when the native marker or task exposes one. This may reveal hidden quest locations. The setting is off by default and changes recalculate the selected route. For objectives without a unique known target, Dux uses the ordinary search area. Events may still have other prerequisites or several possible trigger locations.
+
 ## Safe Passage
 
 Safe Passage is enabled by default. Dux avoids approaches where Arenas Negras can deny passage. During testing, entering Negrasborder4 triggered that event and cost one point of morale and one remaining march point. Dux uses the event's area and node exceptions when planning. It checks the event's journal requirements as your campaign progresses, allowing passage when those requirements prevent the denial. Protection remains active whenever the denial can still occur or the requirements cannot be resolved. If no eligible route remains, the route highlight clears.

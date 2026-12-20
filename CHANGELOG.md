@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.4
+
+- Add an optional, default-off spoiler setting for routing to the original mission marker destination, with live route recalculation.
+
 ## 0.7.3
 
 - Recognize the native Arenas Negras journal dependency block when checking Safe Passage.
