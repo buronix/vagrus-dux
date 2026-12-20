@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.2
+
+- Re-evaluate the native Arenas Negras journal requirements as campaign progress changes, retaining protection when the denial remains possible or its requirements cannot be resolved.
+- Capture settlement selection before the native Chart click changes the panel state.
+- Add optional diagnostics for the journal gate and whether Safe Passage is the reason a route cannot be found.
+
 ## 0.7.1
 
 - Expose discovered settlement selection for Quaestor's optional departure integration.

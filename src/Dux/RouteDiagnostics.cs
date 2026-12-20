@@ -10,7 +10,7 @@ using HarmonyLib;
 /**
     <summary>Registers the game's navigation hooks and the optional diagnostic hooks.</summary>
 */
-[BepInPlugin(PluginId, "Vagrus Dux", "0.7.1")]
+[BepInPlugin(PluginId, "Vagrus Dux", "0.7.2")]
 public sealed class RouteDiagnostics : BasePlugin
 {
     // BepInEx uses the plugin ID as the configuration key. Keep it stable across releases.
@@ -66,7 +66,7 @@ public sealed class RouteDiagnostics : BasePlugin
             TryPatch(harmony, typeof(Caravan), nameof(Caravan.LateUpdate), nameof(AfterCaravanUpdate));
         if (navigator != null)
         {
-            TryPatch(harmony, typeof(ChartUI), nameof(ChartUI.ClickPOI), nameof(AfterChartClick));
+            TryPatch(harmony, typeof(ChartUI), nameof(ChartUI.ClickPOI), nameof(AfterChartClick), nameof(BeforeChartClick));
             TryPatch(harmony, typeof(ChartUI), nameof(ChartUI.OnMarkerClicked), nameof(AfterMarkerClick), nameof(BeforeMarkerClick));
             TryPatch(harmony, typeof(Line), nameof(Line.UpdateDistances), nameof(AfterNavigationChanged));
             TryPatch(harmony, typeof(Line), nameof(Line.RefreshNotCrossableCosts), nameof(AfterNavigationChanged));
@@ -177,16 +177,24 @@ public sealed class RouteDiagnostics : BasePlugin
         }
     }
 
-    public static void AfterChartClick(ChartUI __instance, [HarmonyArgument(0)] POI poi)
+    // The native click can close the Chart before its postfix, just as with mission markers.
+    public static void BeforeChartClick(ChartUI __instance, [HarmonyArgument(0)] POI poi, out Node __state)
     {
+        __state = null;
         try
         {
-            if (__instance.IsTop() && poi != null && !poi.unknown) navigator?.Select(poi.node);
+            if (__instance.IsTop() && poi != null && !poi.unknown) __state = poi.node;
         }
         catch (Exception error)
         {
             LogNavigatorError(error);
         }
+    }
+
+    public static void AfterChartClick(Node __state)
+    {
+        try { if (__state != null) navigator?.Select(__state); }
+        catch (Exception error) { LogNavigatorError(error); }
     }
 
     // The native click can change the active Chart panel or marker visibility before the postfix.

@@ -26,6 +26,9 @@ internal sealed class RouteNavigator
     private IntPtr mapPointer;
     private bool wasMoving;
     private string lastOverlaySnapshot;
+    private ArenasNegrasPassage passage;
+    private float nextPassageCheck;
+    private string passageEvidence;
 
     public RouteNavigator(ManualLogSource traceLog, SafePassageSettings safePassage)
     {
@@ -122,6 +125,9 @@ internal sealed class RouteNavigator
             return;
         }
 
+        // Narrative requirements can change even while the caravan remains on the same node.
+        // Check the journal gate periodically and immediately when a destination is selected.
+        RefreshSafePassage();
         var movement = (Move: Math.Max(0, caravan.GetMove()), March: Math.Max(0, caravan.GetMarch()),
             MarchMax: Math.Max(0, caravan.GetMaxMarch()));
         if (routeNeedsRebuild || lastOriginUid != originUid || lastMovement != movement || RouteWeightsChanged())
@@ -150,8 +156,8 @@ internal sealed class RouteNavigator
         var pool = Line.GetPool(false);
         if (pool == null || pool.Count == 0) return false;
         var edges = new List<RouteEdge>(pool.Count);
+        var excludedByPassage = traceLog != null && passage?.DenialPossible == true ? new List<RouteEdge>() : null;
         // Avoid locations where the denial may trigger on future travel, regardless of today's event cooldown.
-        var passage = safePassage.Enabled ? new ArenasNegrasPassage() : null;
         var build = Game.build;
         var allowedAccess = new Dictionary<BuildAccess, bool>();
         bool Allows(BuildAccess access)
@@ -174,9 +180,14 @@ internal sealed class RouteNavigator
             string uid = line.GetUID();
             string fromUid = from.GetUID();
             string toUid = to.GetUID();
-            if (string.IsNullOrEmpty(uid) || string.IsNullOrEmpty(fromUid) || string.IsNullOrEmpty(toUid) ||
-                (passage != null && (passage.Denies(from, fromUid, originUid) || passage.Denies(to, toUid, originUid))) ||
-                !liveLinesByUid.TryAdd(uid, line)) continue;
+            if (string.IsNullOrEmpty(uid) || string.IsNullOrEmpty(fromUid) || string.IsNullOrEmpty(toUid)) continue;
+            if (passage != null && (passage.Denies(from, fromUid, originUid) || passage.Denies(to, toUid, originUid)))
+            {
+                excludedByPassage?.Add(new RouteEdge(uid, fromUid, toUid, cost,
+                    TryGetRoadRenderer(line, out _, out _), line.normalizedLength));
+                continue;
+            }
+            if (!liveLinesByUid.TryAdd(uid, line)) continue;
             edges.Add(new RouteEdge(uid, fromUid, toUid, cost, TryGetRoadRenderer(line, out _, out _), line.normalizedLength));
         }
         string areaEntryUid = null;
@@ -186,7 +197,22 @@ internal sealed class RouteNavigator
         if (traceLog == null) return true;
         if (route == null)
         {
-            traceLog.LogInfo($"NAV_ROUTE unavailable destination={destinationName}");
+            traceLog.LogInfo($"NAV_ROUTE unavailable destination={destinationName} origin={originUid} " +
+                $"target={destinationUid ?? string.Join(",", areaCandidateUids ?? new HashSet<string>())} " +
+                $"safePassage={safePassage.Enabled} denialPossible={passage?.DenialPossible}");
+            if (excludedByPassage is { Count: > 0 })
+            {
+                edges.AddRange(excludedByPassage);
+                var unfiltered = areaCandidateUids == null
+                    ? RouteSearch.Find(edges, originUid, destinationUid)
+                    : RouteSearch.FindNearest(edges, originUid, areaCandidateUids, out _);
+                int cost = 0;
+                if (unfiltered != null)
+                    foreach (var edge in unfiltered) cost += edge.Cost;
+                // This comparison is diagnostic only; the excluded roads are never added to the overlay.
+                traceLog.LogInfo($"NAV_SAFE_PASSAGE_COMPARISON excludedEdges={excludedByPassage.Count} " +
+                    $"routeWithoutFilter={unfiltered != null} cost={(unfiltered != null ? cost : -1)}");
+            }
         }
         else
         {
@@ -196,6 +222,32 @@ internal sealed class RouteNavigator
             traceLog.LogInfo($"NAV_ROUTE destination={destinationName} cost={cost} segments={route.Count}{entry}");
         }
         return true;
+    }
+
+    /**
+        <summary>Invalidates the selected route whenever the native journal gate changes.</summary>
+    */
+    private void RefreshSafePassage()
+    {
+        if (!safePassage.Enabled)
+        {
+            if (passage != null) routeNeedsRebuild = true;
+            passage = null;
+            nextPassageCheck = 0;
+            passageEvidence = null;
+            return;
+        }
+        if (!routeNeedsRebuild && Time.unscaledTime < nextPassageCheck) return;
+        nextPassageCheck = Time.unscaledTime + 1;
+        var current = new ArenasNegrasPassage();
+        if (passage == null || passage.DenialPossible != current.DenialPossible)
+            routeNeedsRebuild = true;
+        passage = current;
+        if (traceLog != null && passageEvidence != current.JournalEvidence)
+        {
+            passageEvidence = current.JournalEvidence;
+            traceLog.LogInfo($"NAV_SAFE_PASSAGE denialPossible={current.DenialPossible} {passageEvidence}");
+        }
     }
 
     private static bool TryGetRoadRenderer(Line line, out SpriteRenderer renderer, out string reason)

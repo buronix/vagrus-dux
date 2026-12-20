@@ -20,7 +20,7 @@ Quaestor can optionally select the next Cursus settlement when the caravan leave
 
 ## Safe Passage
 
-Safe Passage is enabled by default. Dux avoids approaches where Arenas Negras can deny passage. During testing, entering Negrasborder4 triggered that event and cost one point of morale and one remaining march point. Dux uses the event's area and node exceptions when planning. If no eligible route remains, the route highlight clears.
+Safe Passage is enabled by default. Dux avoids approaches where Arenas Negras can deny passage. During testing, entering Negrasborder4 triggered that event and cost one point of morale and one remaining march point. Dux uses the event's area and node exceptions when planning. It checks the event's journal requirements as your campaign progresses, allowing passage when those requirements prevent the denial. Protection remains active whenever the denial can still occur or the requirements cannot be resolved. If no eligible route remains, the route highlight clears.
 
 To turn Safe Passage off or back on from the game, go to **Options → Mods → Vagrus Dux → Safe Passage**. Changes recalculate the current route without restarting. The checkbox requires [Vagrus Mod Configuration Menu by Krugmods](https://www.nexusmods.com/vagrustherivenrealms/mods/5).
 
