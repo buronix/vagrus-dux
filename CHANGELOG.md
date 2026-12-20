@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.3
+
+- Recognize the native Arenas Negras journal dependency block when checking Safe Passage.
+
 ## 0.7.2
 
 - Re-evaluate the native Arenas Negras journal requirements as campaign progress changes, retaining protection when the denial remains possible or its requirements cannot be resolved.

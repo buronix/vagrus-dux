@@ -60,7 +60,7 @@ internal sealed class ArenasNegrasPassage
     {
         evidence = "journal conditions unavailable";
         if (rules?.journals == null || rules.journals.Count == 0) return true;
-        // Only relax protection for the known single dependency block. Unknown additional
+        // Only relax protection for the observed dependency layout. Unknown additional
         // alternatives must not be mistaken for a permanent exemption.
         var details = new StringBuilder();
         int orCount = 0;
@@ -70,7 +70,7 @@ internal sealed class ArenasNegrasPassage
         bool unknownJournal = false;
         try
         {
-            bool supported = IsSingleKnownBlock(rules);
+            bool supported = IsSupportedDenialLayout(rules);
             for (int i = 0; i < rules.journals.Count; i++)
             {
                 var condition = rules.journals[i];
@@ -122,7 +122,7 @@ internal sealed class ArenasNegrasPassage
         }
     }
 
-    private static bool IsSingleKnownBlock(DependencyBlock rules)
+    private static bool IsSupportedDenialLayout(DependencyBlock rules)
     {
         // The observed event has region, node, build and journal conditions only.
         if ((rules.achievements?.Count ?? 0) != 0 || (rules.events?.Count ?? 0) != 0 ||
@@ -140,8 +140,15 @@ internal sealed class ArenasNegrasPassage
             (rules.contraband && rules.contraband_logic_or) || (rules.camp && rules.camp_logic_or) ||
             (rules.daytime && rules.daytime_logic_or) || (rules.poi && rules.poi_logic_or) ||
             (rules.settlement && rules.settlement_logic_or)) return false;
+        // In the native Arenas Negras event, the spatial and build rules are in block 0
+        // and the mandatory narrative exclusions are in block 1. Older data may put
+        // all rules in block 0. Require one consistent journal block in either layout.
+        var firstJournal = rules.journals[0];
+        if (firstJournal == null || firstJournal.blockidx is not (0 or 1)) return false;
+        int journalBlock = firstJournal.blockidx;
         for (int i = 0; i < rules.journals.Count; i++)
-            if (rules.journals[i] == null || rules.journals[i].blockidx != 0) return false;
+            if (rules.journals[i] == null || rules.journals[i].blockidx != journalBlock ||
+                (journalBlock == 1 && rules.journals[i].logic_or)) return false;
         for (int i = 0; rules.nodes != null && i < rules.nodes.Count; i++)
             if (rules.nodes[i] == null || rules.nodes[i].blockidx != 0 || rules.nodes[i].logic_or) return false;
         for (int i = 0; rules.regions != null && i < rules.regions.Count; i++)
