@@ -2,17 +2,10 @@
 
 ## 0.7.4
 
-- Add an optional, default-off spoiler setting for routing to the original mission marker destination, with live route recalculation.
-
-## 0.7.3
-
-- Recognize the native Arenas Negras journal dependency block when checking Safe Passage.
-
-## 0.7.2
-
-- Re-evaluate the native Arenas Negras journal requirements as campaign progress changes, retaining protection when the denial remains possible or its requirements cannot be resolved.
-- Capture settlement selection before the native Chart click changes the panel state.
-- Add optional diagnostics for the journal gate and whether Safe Passage is the reason a route cannot be found.
+- Add **Spoiler: exact mission destinations**, an optional setting that routes directly to the original objective node when the game's marker or task exposes a unique destination. Disabled by default, with live switching and route recalculation.
+- Make Safe Passage respond to campaign progress by evaluating the native Arenas Negras journal requirements. Allow routes through the area when those requirements prevent the denial event, including objectives stored in a separate narrative dependency block.
+- Preserve settlement selections when the native Chart click changes the panel state.
+- Extend optional navigation diagnostics with marker destinations, journal requirements and route exclusions due to Safe Passage.
 
 ## 0.7.1
 
