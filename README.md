@@ -41,7 +41,7 @@ To turn Safe Passage off or back on from the game, go to **Options → Mods → 
 ## Requirements
 
 - [Vagrus – The Riven Realms](https://store.steampowered.com/app/909660/Vagrus__The_Riven_Realms/) and [BepInEx 6 for Unity IL2CPP, Windows x64](https://docs.bepinex.dev/master/articles/user_guide/installation/unity_il2cpp.html). The development setup used BepInEx 6.0.0-be.785.
-- [Vagrus Mod Framework by Krugmods](https://www.nexusmods.com/vagrustherivenrealms/mods/4) version 1.38.1 or later is required. It provides the BepInEx 6 Unity IL2CPP environment that Dux uses, including HarmonyX and Il2CppInterop. Dux is a C# plugin that loads directly through BepInEx.
+- [Vagrus Mod Framework by Krugmods](https://www.nexusmods.com/vagrustherivenrealms/mods/4) version 1.39.5 or later is required. It provides the BepInEx 6 Unity IL2CPP environment that Dux uses, including HarmonyX and Il2CppInterop. Dux is a C# plugin that loads directly through BepInEx.
 - Changing the navigation options in-game requires a separate install of [Vagrus Mod Configuration Menu](https://www.nexusmods.com/vagrustherivenrealms/mods/5). Dux works with its default settings without the menu.
 - On Linux and Steam Deck, use the Windows build of Vagrus through Proton with the same ZIP. Force Proton in Steam under **Properties → Compatibility** and set the launch option below. This package targets that setup. Dux has been tested in-game on Windows, with Proton testing still pending.
 
@@ -51,7 +51,7 @@ WINEDLLOVERRIDES="winhttp=n,b" %command%
 
 ## Install
 
-1. Follow the [Vagrus Mod Framework installation instructions](https://www.nexusmods.com/vagrustherivenrealms/mods/4) and launch Vagrus once so BepInEx can generate the interop assemblies. If the framework already works in your game, keep that installation.
+1. Follow the [Vagrus Mod Framework installation instructions](https://www.nexusmods.com/vagrustherivenrealms/mods/4) to install or update to 1.39.5 or later. Launch Vagrus once and wait at the main menu if BepInEx is generating its interop assemblies.
 2. Close Vagrus.
 3. Download the ZIP from the [latest release](https://github.com/buronix/vagrus-dux/releases/latest) and extract it next to `Vagrus.exe`. The plugin is installed as `BepInEx/plugins/VagrusDux/VagrusDux.dll`.
 

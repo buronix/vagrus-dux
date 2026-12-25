@@ -23,8 +23,6 @@ Safe Passage is enabled by default. It avoids approaches where the Arenas Negras
 
 Install [Vagrus Mod Configuration Menu by Krugmods](https://www.nexusmods.com/vagrustherivenrealms/mods/5) to change Safe Passage or spoiler destinations from **Options → Mods → Vagrus Dux**. Changing either checkbox recalculates the current route without a restart.
 
-On Windows build 26930553 with Vagrus Mod Framework 1.38.1, the framework can fail while opening Options → Mods. If the tab is empty, the default Safe Passage setting remains enabled.
-
 ## Gameplay screenshots
 
 - [Route from Mirage towards Crystal](https://raw.githubusercontent.com/buronix/vagrus-dux/main/assets/screenshots/mirage-to-crystal.png) showing normal movement and the first march tier.
@@ -34,8 +32,8 @@ On Windows build 26930553 with Vagrus Mod Framework 1.38.1, the framework can fa
 
 ## Requirements and installation
 
-1. Install [Vagrus Mod Framework by Krugmods](https://www.nexusmods.com/vagrustherivenrealms/mods/4) version 1.38.1 or later following its instructions. It supplies the BepInEx 6 Unity IL2CPP setup used by Dux.
-2. Launch Vagrus once with the framework installed, then close the game.
+1. Install or update to [Vagrus Mod Framework by Krugmods](https://www.nexusmods.com/vagrustherivenrealms/mods/4) 1.39.5 or later. It supplies the BepInEx 6 Unity IL2CPP setup used by Dux.
+2. Launch Vagrus once and wait at the main menu if BepInEx is generating its interop assemblies. Then close the game.
 3. Extract the Dux ZIP into the folder containing `Vagrus.exe`. The plugin is installed as `BepInEx/plugins/VagrusDux/VagrusDux.dll`.
 4. Open the Chart, select a destination and return to the travel map.
 
