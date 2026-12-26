@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.1
+
+- Fix missing routes when some event or quest markers take longer to become ready after being clicked. Dux remembers the click briefly and starts planning as soon as the Chart makes the destination available.
+- Update the documented minimum requirement to Vagrus Mod Framework 1.39.5.
+
 ## 0.8.0
 
 - Add **Spoiler: exact mission destinations**, an optional setting that routes directly to the original objective node when the game's marker or task exposes a unique destination. Disabled by default, with live switching and route recalculation.

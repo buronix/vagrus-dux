@@ -10,7 +10,7 @@ using HarmonyLib;
 /**
     <summary>Registers the game's navigation hooks and the optional diagnostic hooks.</summary>
 */
-[BepInPlugin(PluginId, "Vagrus Dux", "0.8.0")]
+[BepInPlugin(PluginId, "Vagrus Dux", "0.8.1")]
 public sealed class RouteDiagnostics : BasePlugin
 {
     // BepInEx uses the plugin ID as the configuration key. Keep it stable across releases.
@@ -32,6 +32,7 @@ public sealed class RouteDiagnostics : BasePlugin
     private static bool navigatorUpdatesDisabled;
     private static CampDiagnostics campDiagnostics;
     private static bool markerErrorLogged;
+    private static (ChartUI Chart, POIAreaMarker Marker, long ExpiresAt) pendingMarkerClick;
     private static SafePassageSettings safePassage;
 
     public override void Load()
@@ -83,6 +84,7 @@ public sealed class RouteDiagnostics : BasePlugin
         var node = Node.FindByUID(nodeUid);
         if (node == null || !node.IsSettlement() || !node.IsSeen() || !node.IsAvailableInOpenWorld)
             return false;
+        pendingMarkerClick = default;
         navigator.Select(node);
         traceLog?.LogInfo($"NAV_EXTERNAL_DESTINATION {nodeUid}");
         return true;
@@ -121,6 +123,7 @@ public sealed class RouteDiagnostics : BasePlugin
         try
         {
             var map = Map.Instance;
+            RetryMarkerClick();
             UpdateNavigator(__instance, map);
             if (graphExport == null && traceLog == null) return;
             if (map == null || !map.IsVisible()) return;
@@ -193,15 +196,21 @@ public sealed class RouteDiagnostics : BasePlugin
 
     public static void AfterChartClick(Node __state)
     {
-        try { if (__state != null) navigator?.Select(__state); }
+        if (__state == null) return;
+        pendingMarkerClick = default;
+        try { navigator?.Select(__state); }
         catch (Exception error) { LogNavigatorError(error); }
     }
 
-    // The native click can change the active Chart panel or marker visibility before the postfix.
-    public static void BeforeMarkerClick(ChartUI __instance, [HarmonyArgument(0)] POIAreaMarker marker, out bool __state)
+    // Keep the entry state because handling the click can reveal the marker or close the Chart.
+    public static void BeforeMarkerClick(ChartUI __instance, [HarmonyArgument(0)] POIAreaMarker marker,
+        out (bool ChartWasTop, bool MarkerWasVisible) __state)
     {
-        __state = false;
-        try { __state = marker != null && marker.Visible && __instance.IsTop(); }
+        __state = default;
+        try
+        {
+            if (marker != null && __instance.IsTop()) __state = (true, marker.Visible);
+        }
         catch (Exception error)
         {
             if (markerErrorLogged) return;
@@ -210,19 +219,58 @@ public sealed class RouteDiagnostics : BasePlugin
         }
     }
 
-    public static void AfterMarkerClick(ChartUI __instance, [HarmonyArgument(0)] POIAreaMarker marker, bool __state)
+    public static void AfterMarkerClick(ChartUI __instance, [HarmonyArgument(0)] POIAreaMarker marker,
+        (bool ChartWasTop, bool MarkerWasVisible) __state)
     {
-        if (navigator == null || !__state) return;
+        if (navigator == null || !__state.ChartWasTop || marker == null) return;
+        pendingMarkerClick = default;
         try
         {
+            if (!__state.MarkerWasVisible && !marker.Visible)
+            {
+                // The native Chart can reveal a clicked marker on a subsequent frame.
+                pendingMarkerClick = (__instance, marker, Clock.ElapsedMilliseconds + 1500);
+                traceLog?.LogInfo($"NAV_MARKER deferred title={marker.Title}");
+                return;
+            }
             ChartMarkerTargets.Select(__instance, marker, navigator, logger, traceLog);
         }
         catch (Exception error)
         {
-            if (markerErrorLogged) return;
-            markerErrorLogged = true;
-            logger.LogWarning($"NAV_MARKER_ERROR {error}");
+            LogMarkerError(error);
         }
+    }
+
+    private static void RetryMarkerClick()
+    {
+        var (chart, marker, expiresAt) = pendingMarkerClick;
+        if (expiresAt == 0) return;
+        try
+        {
+            if (chart == null || marker == null || Clock.ElapsedMilliseconds >= expiresAt)
+            {
+                pendingMarkerClick = default;
+                traceLog?.LogInfo("NAV_MARKER deferred selection expired");
+                return;
+            }
+            if (!marker.Visible) return;
+
+            pendingMarkerClick = default;
+            traceLog?.LogInfo($"NAV_MARKER deferred selection ready title={marker.Title}");
+            ChartMarkerTargets.Select(chart, marker, navigator, logger, traceLog);
+        }
+        catch (Exception error)
+        {
+            pendingMarkerClick = default;
+            LogMarkerError(error);
+        }
+    }
+
+    private static void LogMarkerError(Exception error)
+    {
+        if (markerErrorLogged) return;
+        markerErrorLogged = true;
+        logger.LogWarning($"NAV_MARKER_ERROR {error}");
     }
 
     public static void AfterNavigationChanged() => navigator?.Invalidate();

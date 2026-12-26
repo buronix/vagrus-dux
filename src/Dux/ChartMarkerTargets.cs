@@ -19,7 +19,6 @@ internal static class ChartMarkerTargets
     public static void Select(ChartUI chart, POIAreaMarker marker, RouteNavigator navigator,
         ManualLogSource log, ManualLogSource traceLog)
     {
-        // The hook captured visibility before invoking the native click handler.
         if (marker == null) return;
 
         string title = string.IsNullOrWhiteSpace(marker.Title) ? "Chart marker" : marker.Title;
